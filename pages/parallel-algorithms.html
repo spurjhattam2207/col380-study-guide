@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parallel Algorithms &mdash; COL380 Study Guide</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <link rel="stylesheet" href="../css/code.css">
+    <script src="../js/theme.js"></script>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar__brand">
+            <a href="../index.html">COL380 Study Guide</a>
+            <button id="theme-toggle" title="Toggle dark mode">&#9728;</button>
+        </div>
+        <nav class="sidebar__nav">
+            <span class="nav-section-title">Course Pages</span>
+            <div class="nav-section"><a href="../index.html">Home</a></div>
+            <div class="nav-section">
+                <a href="foundations.html">1. Foundations</a>
+                <a href="foundations.html#concurrency" class="sub">Concurrency &amp; Parallelism</a>
+                <a href="foundations.html#amdahl" class="sub">Amdahl's &amp; Gustafson's Laws</a>
+                <a href="foundations.html#performance-metrics" class="sub">Performance Metrics &amp; PRAM</a>
+                <a href="foundations.html#process-thread" class="sub">Process vs Thread</a>
+                <a href="foundations.html#cache-hierarchy" class="sub">Cache Hierarchy</a>
+                <a href="foundations.html#cache-coherence" class="sub">Cache Coherence (MESI)</a>
+                <a href="foundations.html#false-sharing" class="sub">False Sharing</a>
+            </div>
+            <div class="nav-section">
+                <a href="openmp.html">2. OpenMP</a>
+                <a href="openmp.html#fork-join" class="sub">Fork-Join Model</a>
+                <a href="openmp.html#data-sharing" class="sub">Data Sharing Clauses</a>
+                <a href="openmp.html#work-sharing" class="sub">Work-Sharing</a>
+                <a href="openmp.html#scheduling" class="sub">Scheduling</a>
+                <a href="openmp.html#synchronization" class="sub">Synchronization</a>
+                <a href="openmp.html#reduction" class="sub">Reduction</a>
+                <a href="openmp.html#tasks" class="sub">Tasks</a>
+            </div>
+            <div class="nav-section">
+                <a href="memory-models.html">3. Memory Models</a>
+                <a href="memory-models.html#sequential-consistency" class="sub">Sequential Consistency</a>
+                <a href="memory-models.html#linearizability" class="sub">Linearizability</a>
+                <a href="memory-models.html#causal-consistency" class="sub">Causal Consistency</a>
+                <a href="memory-models.html#happens-before" class="sub">Happens-Before</a>
+                <a href="memory-models.html#fences" class="sub">Memory Fences</a>
+                <a href="memory-models.html#hardware-primitives" class="sub">TAS / FAS / CAS</a>
+            </div>
+            <div class="nav-section">
+                <a href="mutual-exclusion.html">4. Mutual Exclusion</a>
+                <a href="mutual-exclusion.html#petersons" class="sub">Peterson's Algorithm</a>
+                <a href="mutual-exclusion.html#bakery" class="sub">Bakery Algorithm</a>
+                <a href="mutual-exclusion.html#lock-free" class="sub">Lock-Free / Wait-Free</a>
+            </div>
+            <div class="nav-section">
+                <a href="cuda.html">5. CUDA / GPU</a>
+                <a href="cuda.html#gpu-architecture" class="sub">GPU Architecture</a>
+                <a href="cuda.html#kernel-syntax" class="sub">Kernel Syntax</a>
+                <a href="cuda.html#memory-hierarchy" class="sub">Memory Hierarchy</a>
+                <a href="cuda.html#synchronization" class="sub">Synchronization</a>
+                <a href="cuda.html#atomics" class="sub">Atomic Operations</a>
+                <a href="cuda.html#matrix-multiply" class="sub">Matrix Multiplication</a>
+                <a href="cuda.html#streams" class="sub">CUDA Streams</a>
+            </div>
+            <div class="nav-section">
+                <a href="mpi.html">6. MPI</a>
+                <a href="mpi.html#spmd" class="sub">SPMD Model</a>
+                <a href="mpi.html#point-to-point" class="sub">Point-to-Point</a>
+                <a href="mpi.html#deadlock" class="sub">Deadlock</a>
+                <a href="mpi.html#collectives" class="sub">Collectives</a>
+                <a href="mpi.html#derived-types" class="sub">Derived Types</a>
+                <a href="mpi.html#cartesian" class="sub">Cartesian Topologies</a>
+                <a href="mpi.html#algorithms" class="sub">Parallel Algorithms</a>
+            </div>
+            <div class="nav-section">
+                <a href="parallel-algorithms.html" class="active">7. Parallel Algorithms</a>
+                <a href="#pram" class="sub">PRAM Model</a>
+                <a href="#linear-search" class="sub">Linear Search</a>
+                <a href="#parallel-addition" class="sub">Parallel Addition</a>
+                <a href="#prefix-sum" class="sub">Prefix Sum</a>
+                <a href="#radix-sort" class="sub">Parallel Radix Sort</a>
+                <a href="#bfs" class="sub">Parallel BFS</a>
+                <a href="#dfs" class="sub">Parallel DFS</a>
+                <a href="#kruskal" class="sub">Parallel Kruskal's MST</a>
+            </div>
+        </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <button class="hamburger" id="hamburger">&#9776;</button>
+    <main class="content">
+        <div class="content__inner">
+            <div class="page-header">
+                <h1>Parallel Algorithms</h1>
+                <p class="subtitle">PRAM model, prefix sums, sorting, BFS/DFS, Kruskal's MST &mdash; lec23&ndash;26</p>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════════ -->
+            <section id="pram">
+                <h2>PRAM Model of Computation</h2>
+                <p>The <strong>Parallel RAM (PRAM)</strong> is the standard theoretical model for parallel algorithms. It abstracts away network topology and communication cost to focus on algorithmic structure.</p>
+
+                <h3>Key Assumptions</h3>
+                <ul>
+                    <li>Synchronous shared memory — all processors execute instructions simultaneously, one step per round.</li>
+                    <li>Arbitrary number of processors, each with a unique id and infinite local memory.</li>
+                    <li>Any processor can access any shared location in <strong>constant time</strong> (unrealistic in practice, but ideal for asymptotic analysis).</li>
+                    <li>Complexity measured as: <strong>Time</strong> T (longest-running processor), <strong>Work</strong> W (total operations), <strong>Cost</strong> C = p &times; T.</li>
+                </ul>
+
+                <h3>Synchronisation Models</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Model</th><th>Reads</th><th>Writes</th><th>Strength</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>EREW</strong></td><td>Exclusive</td><td>Exclusive</td><td>Weakest — safest, most portable</td></tr>
+                            <tr><td><strong>CREW</strong></td><td>Concurrent</td><td>Exclusive</td><td>Multiple reads allowed, one writer</td></tr>
+                            <tr><td><strong>Common CRCW</strong></td><td>Concurrent</td><td>Concurrent (same value only)</td><td>Write succeeds iff all values equal</td></tr>
+                            <tr><td><strong>Arbitrary CRCW</strong></td><td>Concurrent</td><td>Concurrent (random winner)</td><td>One randomly chosen write succeeds</td></tr>
+                            <tr><td><strong>Priority CRCW</strong></td><td>Concurrent</td><td>Concurrent (lowest id wins)</td><td>Strongest — highest priority wins</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="info-box">
+                    <strong>Power ordering:</strong> EREW &le; CREW &le; Common CRCW &le; Arbitrary CRCW &le; Priority CRCW.
+                    An algorithm designed for EREW runs correctly on any stronger model. A lower model forces more careful design.
+                </div>
+            </section>
+
+            <!-- ═══════════════════════════════════════════════════════════════ -->
+            <section id="linear-search">
+                <h2>Linear Search</h2>
+                <p>Given array A[1&hellip;n], determine whether value x appears. Sequential worst case: T(n,1) = &theta;(n).</p>
+
+                <h3>Block Partition (p processors)</h3>
+                <p>Each processor gets n/p elements; combines answers via tree-reduction (O(log<sub>2</sub>p)) or shared flag.</p>
+                <div class="diagram">Algorithm:
+  Each processor i: scan A[i*(n/p)+1 .. (i+1)*(n/p)] for x  — O(n/p) per proc
+
+  Without shared flag (EREW safe):
+    Each proc returns local boolean → OR-reduce in O(log₂p)
+    T(n,p) = θ(n/p + log₂p)
+
+  With shared found flag (CREW/CRCW):
+    Any proc can write found=1 on discovery (concurrent write to same location)
+    T(n,p) = θ(n/p)   ← optimal with CRCW, needs CREW or CRCW for shared write</div>
+
+                <h3>One Processor Per Element (n processors)</h3>
+                <p>Each processor checks one element in O(1), then OR-reduce over the hit array.</p>
+                <div class="diagram">Algorithm:
+  Processor i: hit[i] = (A[i] == x)     — O(1), fully parallel
+  OR-reduction of hit[1..n] via tree     — O(log₂n)
+
+  T(n) = θ(log₂n),   W(n) = θ(n),   Cost = θ(n log₂n)
+  EREW safe: in the reduction tree, no two processors share a location per round.</div>
+            </section>
+
+            <!-- ═══════════════════════════════════════════════════════════════ -->
+            <section id="parallel-addition">
+                <h2>Parallel Addition (Tree-based Reduction)</h2>
+                <p>Sum all n elements (assume n is a power of 2). Naive parallel approach: each processor writes to a shared counter — this requires CREW/CRCW and gives no speedup (T = &theta;(n)).</p>
+
+                <h3>Tree Reduction Algorithm</h3>
+                <div class="diagram">Round 1:  A[1]+=A[2],  A[3]+=A[4],  A[5]+=A[6], ...   (n/2 additions)
+Round 2:  A[1]+=A[3],  A[5]+=A[7], ...               (n/4 additions)
+...
+Round log₂n:  A[1]+=A[n/2+1]                          (1 addition)
+
+Total rounds: log₂n
+In round i: n/2^(i+1) additions</div>
+
+                <h3>Analysis</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Metric</th><th>Value</th><th>Notes</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Time T(n)</strong></td><td>&theta;(log<sub>2</sub>n)</td><td>log₂n rounds of halving work</td></tr>
+                            <tr><td><strong>Work W(n)</strong></td><td>n/2 + n/4 + &hellip; + 1 = n&minus;1 &in; &theta;(n)</td><td>Work-efficient!</td></tr>
+                            <tr><td><strong>Cost C<sub>n</sub></strong></td><td>&theta;(n&middot;log<sub>2</sub>n)</td><td>C = n processors &times; T — NOT cost-optimal</td></tr>
+                            <tr><td><strong>PRAM model</strong></td><td>EREW sufficient</td><td>No two processors access same location per round</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Cost-Optimal Version (p &lt; n processors)</h3>
+                <div class="diagram">Phase 1: Each processor sums n/p elements locally          — T = θ(n/p)
+Phase 2: Tree-reduce p partial sums                         — T = θ(log₂p)
+
+T(n,p) = θ(n/p + log₂p)
+Cost Cₚ = p · T = θ(n + p·log₂p)
+Cost-optimal when p·log₂p = O(n)  →  p = O(n / log₂n)</div>
+
+                <p>To compute speedup S<sub>p</sub> and efficiency E<sub>p</sub>: S<sub>p</sub> = T(n,1)/T(n,p) = n / (n/p + log<sub>2</sub>p), E<sub>p</sub> = S<sub>p</sub>/p.</p>
+            </section>
+
+            <!-- ═══════════════════════════════════════════════════════════════ -->
+            <section id="prefix-sum">
+                <h2>Prefix Sum (Parallel Scan)</h2>
+                <p>Given A[1&hellip;n], compute P[i] = A[1] + A[2] + &hellip; + A[i] for all i. Sequential: T(n,1) = &theta;(n). Prefix sum is a building block for parallel radix sort, stream compaction, and many other algorithms.</p>
+
+                <h3>Hillis &amp; Steele Algorithm (1986)</h3>
+                <p>At each step d, processor i adds A[i &minus; 2<sup>d&minus;1</sup>] (if it exists) to its current value. After log<sub>2</sub>n steps, P[i] is correctly accumulated at each position.</p>
+                <div class="diagram">Initial:  [a1,  a2,       a3,       a4,       a5,       a6,       a7,       a8]
+
+d=1: add value from i-1:
+      [a1,  a1+a2,    a2+a3,    a3+a4,    a4+a5,    a5+a6,    a6+a7,    a7+a8]
+
+d=2: add value from i-2:
+      [a1,  a1+a2,    a1+a2+a3, a1+..+a4, a2+..+a5, a3+..+a6, a4+..+a7, a5+..+a8]
+
+d=3: add value from i-4:
+      [a1,  a1+a2,    a1+a2+a3, a1+..+a4, a1+..+a5, a1+..+a6, a1+..+a7, a1+..+a8] ✓
+
+CRITICAL: each step must read values from the PREVIOUS step (not current)
+→ requires double buffering, so CREW is needed (concurrent reads of same old array)</div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+                        <tbody>
+                            <tr><td>Time T(n)</td><td>O(log<sub>2</sub>n)</td></tr>
+                            <tr><td>Work W(n)</td><td>O(n&middot;log<sub>2</sub>n) &mdash; NOT work-efficient</td></tr>
+                            <tr><td>Speedup S<sub>n</sub></td><td>&theta;(n / log<sub>2</sub>n)</td></tr>
+                            <tr><td>Efficiency E<sub>n</sub></td><td>&theta;(1 / log<sub>2</sub>n) &mdash; decreases with n</td></tr>
+                            <tr><td>PRAM model</td><td>CREW (multiple processors read same old-step location)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Blelloch Algorithm (1990)</h3>
+                <p>Two-phase approach. Work-efficient: W = O(n), T = O(log<sub>2</sub>n).</p>
+
+                <h4>Phase 1 &mdash; Up-sweep (Reduce)</h4>
+                <p>Build a binary reduction tree bottom-up. Each step pairs neighbouring elements and accumulates into the right one.</p>
+                <div class="diagram">A = [a1, a2, a3, a4, a5, a6, a7, a8]
+
+Step 1 (stride=1):  a2+=a1,  a4+=a3,  a6+=a5,  a8+=a7
+  → [a1, a1+a2, a3, a3+a4, a5, a5+a6, a7, a7+a8]
+
+Step 2 (stride=2):  a4+=(old a2),  a8+=(old a6)
+  → [a1, a1+a2, a3, a1+..+a4, a5, a5+a6, a7, a5+..+a8]
+
+Step 3 (stride=4):  a8+=(old a4)
+  → A[8] = a1+a2+a3+a4+a5+a6+a7+a8   (total sum at the end)
+
+log₂n = 3 steps,  n/2 + n/4 + n/8 + 1 = n-1 total additions  → W = θ(n)
+EREW safe: in each step, distinct processor pairs access distinct locations.</div>
+
+                <h4>Phase 2 &mdash; Down-sweep (Propagate)</h4>
+                <p>Propagate partial sums back down. Two variants:</p>
+
+                <div class="diagram">INCLUSIVE scan (each A[i] becomes prefix sum a1+..+ai):
+  Traverse from root down.
+  At each node: left_child  ←  parent_value - right_child_old_value
+                right_child ←  parent_value
+
+EXCLUSIVE scan (A[i] becomes a1+..+a(i-1), i.e. sum of elements BEFORE i):
+  Set root ← 0  (identity element)
+  Traverse from root down.
+  At each node: left_child  ←  parent_value
+                right_child ←  parent_value + left_child_old_value</div>
+
+                <div class="info-box">
+                    <strong>Summary comparison:</strong>
+                    <table style="margin:0.5em 0 0; width:100%">
+                        <thead><tr><th>Algorithm</th><th>Time</th><th>Work</th><th>Work-efficient?</th><th>PRAM</th></tr></thead>
+                        <tbody>
+                            <tr><td>Hillis &amp; Steele</td><td>O(log n)</td><td>O(n log n)</td><td>No</td><td>CREW</td></tr>
+                            <tr><td>Blelloch</td><td>O(log n)</td><td>O(n)</td><td><strong>Yes</strong></td><td>EREW</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="snippet"><pre><code class="language-c">// Blelloch exclusive prefix sum — pseudocode
+void blelloch_scan(int *A, int n) {
+    // Phase 1: up-sweep
+    for (int d = 1; d < n; d *= 2)
+        #pragma omp parallel for
+        for (int i = 2*d-1; i < n; i += 2*d)
+            A[i] += A[i - d];         // right node accumulates from left sibling
+
+    // Phase 2: down-sweep (exclusive)
+    A[n-1] = 0;                       // root = identity
+    for (int d = n/2; d >= 1; d /= 2)
+        #pragma omp parallel for
+        for (int i = 2*d-1; i < n; i += 2*d) {
+            int t = A[i - d];
+            A[i - d] = A[i];          // left child  ← parent
+            A[i]     = A[i] + t;      // right child ← parent + old left child
+        }
+}</code></pre></div>
+            </section>
+
+            <!-- ═══════════════════════════════════════════════════════════════ -->
+            <section id="radix-sort">
+                <h2>Parallel Radix Sort</h2>
+                <p>Non-comparison-based sort. Used in: Apache Spark &amp; Flink (Group By, Join), IP routing tables, DNA sequencing, NVIDIA Thrust library.</p>
+
+                <h3>Sequential Algorithm</h3>
+                <p>For array A of n integers, radix k (e.g., k=10 for decimal digits), d passes (one per digit position):</p>
+                <div class="snippet"><pre><code class="language-c">// Step 1: count occurrences of each digit value 0..k-1
+int count[k] = {0};
+for (int i = 0; i < n; i++) count[digit(A[i], pass)]++;
+
+// Step 2: exclusive prefix sum of count → starting output index per digit
+int prefix[k];
+prefix[0] = 0;
+for (int d = 1; d < k; d++) prefix[d] = prefix[d-1] + count[d-1];
+
+// Step 3: scatter — place each element at its correct output position
+int out[n];
+for (int i = 0; i < n; i++) {
+    int d = digit(A[i], pass);
+    out[prefix[d]++] = A[i];   // increment pointer after placing
+}
+// Repeat for all digit positions: T(n) = O(d·n)</code></pre></div>
+
+                <div class="diagram">Example: A = [170, 45, 75, 90, 802, 24, 2, 66],  radix=10, pass=units digit
+
+digit of each:  0,   5,  5,  0,   2,  4, 2,  6
+count:          [2,0,2,0,1,2,1,0,0,0]   (2 zeros, 0 ones, 2 twos, ..., 1 six)
+prefix:         [0,2,2,4,4,5,7,8,8,8]   (starting index for each digit)
+
+Scatter: 170→out[0], 90→out[1], 802→out[4], 2→out[5], 24→out[5], 45→out[7], 75→out[8], 66→out[9]
+Result:  [170, 90, 802, 2, 24, 45, 75, 66]
+
+After 10s digit: [802, 2, 24, 45, 66, 170, 75, 90]
+After 100s digit: [2, 24, 45, 66, 75, 90, 170, 802] ✓</div>
+
+                <h3>Parallel Version</h3>
+                <p>With p threads, each thread owns a contiguous chunk of n/p elements:</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Step</th><th>Parallelism</th><th>Time per pass</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Count</strong></td><td>Embarrassingly parallel — each thread counts its local chunk independently</td><td>O(n/p)</td></tr>
+                            <tr><td><strong>Prefix sum</strong></td><td>Parallel scan (Blelloch) on the k-bucket histogram across p threads</td><td>O(k&middot;log<sub>2</sub>p)</td></tr>
+                            <tr><td><strong>Scatter</strong></td><td>Each thread knows exactly where its elements go (last step: each thread owns contiguous output)</td><td>O(n/p)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="diagram">Per pass: O(n/p) + O(k·log₂p) + O(n/p) = O(n/p + k·log₂p)
+Total (d passes): O(d · (n/p + k·log₂p))
+
+For k=2 (binary radix, d=32 for 32-bit integers):
+  Per pass: O(n/p + log₂p)
+  Ideal: p = O(n / log₂p)  →  p·log₂p = O(n)</div>
+            </section>
+
+            <!-- ═══════════════════════════════════════════════════════════════ -->
+            <section id="bfs">
+                <h2>Parallel BFS</h2>
+                <p>BFS is naturally parallelizable because all nodes in the <strong>current frontier</strong> are independent of each other and can be processed simultaneously.</p>
+
+                <h3>Algorithm</h3>
+                <div class="snippet"><pre><code class="language-c">// Parallel BFS (OpenMP pseudocode)
+void parallel_bfs(Graph G, int src) {
+    int dist[V]; memset(dist, -1, sizeof(dist));
+    dist[src] = 0;
+
+    vector&lt;int&gt; frontier = {src};
+    while (!frontier.empty()) {
+        vector&lt;int&gt; next_frontier;
+
+        #pragma omp parallel for schedule(dynamic)
+        for (int i = 0; i &lt; frontier.size(); i++) {
+            int u = frontier[i];
+            for (int v : G.neighbors(u)) {
+                // CAS: only one thread succeeds in marking v
+                int expected = -1;
+                if (__atomic_compare_exchange_n(&dist[v], &expected, dist[u]+1,
+                                                false, __ATOMIC_SEQ_CST, __ATOMIC_RELAXED)) {
+                    // this thread "owns" v — safe to add to next frontier
+                    #pragma omp critical
+                    next_frontier.push_back(v);
+                }
+            }
+        }
+        frontier = next_frontier;
+    }
+}</code></pre></div>
+
+                <h3>Challenges &amp; Complexity</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Challenge</th><th>Solution</th></tr></thead>
+                        <tbody>
+                            <tr><td>Next frontier is a shared data structure</td><td>Lock-free queue, or thread-local lists merged at level boundary</td></tr>
+                            <tr><td>Load imbalance (hub nodes have many edges)</td><td>Work-stealing queues; dynamic scheduling</td></tr>
+                            <tr><td>Very large frontiers (dense graphs)</td><td>Direction-optimising BFS (top-down &harr; bottom-up)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="diagram">Ideal complexity: O((V + E)/p)   — when workload is perfectly balanced
+
+Work at level d:  Wd = Σ_{u ∈ frontier_d} deg(u)
+Ideal parallel time:  Σ_d O(Wd/p) + O(sync_cost) = O(E/p) + k
+
+Two graphs with the same V, E can have very different runtimes:
+  - Small diameter (e.g., social networks): few levels, large frontiers → highly parallelizable
+  - Large diameter (e.g., grids, trees): many levels, small frontiers → hard to parallelize
+
+Graph diameter is the dominant factor after E/p work.</div>
+            </section>
+
+            <!-- ═══════════════════════════════════════════════════════════════ -->
+            <section id="dfs">
+                <h2>Parallel DFS</h2>
+                <p>DFS is <strong>inherently difficult to parallelize</strong> because depth exploration creates long sequential dependency chains. Even producing a valid DFS tree (with correct DFS ordering) is non-trivial in parallel.</p>
+
+                <h3>Why It's Hard</h3>
+                <ul>
+                    <li>Constructing a valid DFS tree is hard to parallelize.</li>
+                    <li>Constructing a specific DFS order (e.g., smallest neighbour first) is even harder.</li>
+                    <li>Naive attempt &mdash; explore all neighbours simultaneously &mdash; produces a <em>parallel traversal</em>, not a DFS tree (the depth-first property is lost).</li>
+                </ul>
+
+                <h3>Work Pool (Parallel Depth-Biased Search)</h3>
+                <p>Not guaranteed to produce a strict DFS tree, but a practical approximation:</p>
+                <div class="diagram">Data structure: shared stack (or "bag") of frontier vertices
+
+Each processor repeatedly:
+  1. Remove vertex u from the bag (prefer depth-first ordering)
+  2. Inspect adjacency list of u
+  3. For each unvisited neighbour v:
+       try CAS: mark v as visited atomically
+       if CAS succeeds: set parent[v] = u, insert v into bag
+  4. Repeat until bag is empty</div>
+
+                <h3>Divide &amp; Conquer</h3>
+                <p>Produces a correct DFS tree. Five high-level steps:</p>
+                <div class="diagram">Step 1: Identify a path P = "spine" of the DFS tree
+         a) Compute a spanning tree S via Parallel Kruskal's
+         b) Extract root-to-leaf path from S via Euler Tour + Parallel List Ranking
+
+Step 2: Find connected components hanging off the spine P
+         Parallel Union-Find with pointer jumping:
+           off_parent[v] = parent[v]   if parent[v] is also off-spine
+           off_parent[v] = v            otherwise (v is root of its off-spine component)
+         Each round:  off_parent[v] = off_parent[off_parent[v]]   (pointer doubling)
+         Converges in O(log n) rounds — EREW safe.
+
+Step 3: Assign each component Cᵢ to an attachment vertex on the spine
+         For Cᵢ: inspect all edges (u, vⱼ) where u ∈ Cᵢ, vⱼ ∈ P
+         Attach Cᵢ to vⱼ with maximum j (deepest spine vertex reachable from Cᵢ)
+
+Step 4: Recursively compute DFS trees of each component in PARALLEL
+         Independent recursive calls: DFS(Cᵢ, rootᵢ)
+         rootᵢ is the first vertex of Cᵢ in the adjacency list (or smallest label)
+
+Step 5: Merge all recursive DFS trees into a global DFS tree (Parallel Tree Merging)</div>
+
+                <h3>Euler Tour &mdash; Extracting the Root-to-Leaf Spine Path</h3>
+                <p>Used to find the longest root-to-leaf path (the spine) in a spanning tree:</p>
+                <div class="diagram">Step 1: Replace each undirected tree edge (u,v) with two directed arcs: u→v and v→u
+         Compute the "next" pointer for each arc (following DFS traversal order):
+
+  Rule 1: next(u→v) = first arc out of v to v's first child
+          If v is a leaf: next(u→v) = v→u  (return immediately)
+
+  Rule 2: next(v→u) = next arc out of u after v (i.e., u→next_child_after_v)
+          If v was u's last child: next(v→u) = u→parent(u)
+
+  The tour ends when the root's last-child return arc wraps back to root's first arc.
+
+Step 2: Parallel List Ranking via Blelloch prefix sum
+         Each arc gets a rank (position in the Euler tour)
+         Reconstruct root-to-leaf paths → pick the path with the deepest leaf as spine
+
+Example: for tree A→B, A→C, B→D, B→E, D→F
+  Euler tour: A→B, B→D, D→F, F→D, D→B, B→E, E→B, B→A, A→C, C→A
+  Path A→B→D→F is the deepest → becomes the spine</div>
+
+                <h3>Parallel Tree Merging</h3>
+                <p>After recursion, merge the spine DFS tree with all hanging component DFS trees. Must satisfy three invariants:</p>
+                <div class="diagram">I1: Attachment edge (spine_node → Cᵢ_root) becomes a tree edge in the merged DFS tree
+I2: DFS numbering respects pre-order: spine node s is numbered before all nodes in its hanging Cᵢ
+I3: Non-tree edges classified as back/forward/cross by DFS number intervals
+
+Step 1: Assign global DFS numbers
+  - size[Cᵢ]: parallel reduction O(log₂n)
+  - Global DFS number of spine node sₖ:
+      dfs[sₖ] = k + Σ_{j<k} block_size[sⱼ]
+  - Computed via parallel prefix sum on the interleaved sequence:
+      [s₁, C₁-block, s₂, C₂-block, s₃, C₃-block, ...]
+
+Step 2: Classify non-tree edges
+  For non-tree edge (u, v):
+    if dfs[u] < dfs[v]  and  dfs[v] ≤ dfs[u] + size[u] - 1  →  forward edge
+    if dfs[v] < dfs[u]  and  dfs[u] ≤ dfs[v] + size[v] - 1  →  back edge (u descends from v)
+    else                                                        →  cross edge</div>
+
+                <div class="gotchas">
+                    <h3>Key Points</h3>
+                    <ul>
+                        <li>Work Pool gives no DFS ordering guarantee but is simple and practical (similar to parallel BFS).</li>
+                        <li>D&amp;C gives a correct DFS tree but has high overhead from the 5-step pipeline &mdash; mainly of theoretical interest.</li>
+                        <li>The Euler Tour trick reduces root-to-leaf path extraction to a prefix sum — O(n) work, O(log n) time.</li>
+                        <li>DFS complexity for D&amp;C: O(log²n) time with O(n + E) work (assuming linear-work primitives at each level).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ═══════════════════════════════════════════════════════════════ -->
+            <section id="kruskal">
+                <h2>Parallel Kruskal's MST</h2>
+                <p>Minimum Spanning Tree via parallel edge sorting and Boruvka rounds. Used as a subroutine in the parallel DFS D&amp;C algorithm.</p>
+
+                <h3>Step 1: Parallel Sort Edges by Weight</h3>
+                <p>Use parallel merge sort:</p>
+                <div class="diagram">Each of p processors sorts its local chunk of E/p edges: O((E/p) · log(E/p))
+Merge reduction in O(log p) rounds: O(E/p · log p) total merge work
+
+Parallel merge of two sorted arrays A (size m) and B (size n):
+  1. Pick median of the larger array: A[mid]
+  2. Binary search in B for position k where A[mid] would go: O(log n)
+  3. Four segments: A[..mid], A[mid..], B[..k], B[k..]
+  4. Concurrently:
+       Processor 1: recursively merge A[..mid] with B[..k]
+       Processor 2: recursively merge A[mid..] with B[k..]
+  → T(n) = O(log²n),  W(n) = O(n log n)</div>
+
+                <h3>Step 2: Boruvka Rounds</h3>
+                <p>Iteratively contract the graph using minimum outgoing edges:</p>
+                <div class="diagram">Repeat until fully connected:
+  1. For each component Cᵢ: find its minimum-weight outgoing edge
+       (parallel: each processor looks at one edge, O(E/p) per round)
+
+  2. Deduplication: two components may pick the same edge (A,C) and (C,A)
+       Remove duplicates using a parallel scan (Blelloch) — O(E) work, O(log E) time
+       Example: if (A,C) and (B,E) each appear twice → keep only one of each
+
+  3. Contract selected edges: merge endpoint components into super-vertices
+       Repeat until only one super-vertex remains
+
+Number of rounds: O(log n)  — each round at least halves the number of components</div>
+
+                <h3>Step 3: Parallel Union-Find with Pointer Jumping</h3>
+                <div class="snippet"><pre><code class="language-c">// Parallel Union-Find with path compression
+int parent[N];
+for (int i = 0; i < N; i++) parent[i] = i;
+
+// Find with pointer jumping (parallelizable):
+int find(int x) {
+    while (parent[x] != x) {
+        parent[x] = parent[parent[x]];  // path halving (pointer jump)
+        x = parent[x];
+    }
+    return x;
+}
+
+// Union:
+void unite(int u, int v) {
+    int pu = find(u), pv = find(v);
+    if (pu != pv) parent[pu] = pv;  // link components
+}
+
+// Cross-component edge detection: O(1) per edge
+bool is_cross_edge(int u, int v) {
+    return find(u) != find(v);       // different components
+}
+
+// Parallel min reduction over cross-edges gives the minimum spanning edge</code></pre></div>
+
+                <div class="diagram">Parallel Union-Find — example with edges (A,C), (B,E), (B,D), (D,F):
+
+Round 1: each processor handles one edge, calls union:
+  union(A,C): parent[A]=C
+  union(B,E): parent[B]=E
+  union(B,D): parent[B]=E (already), parent[D]=E  (pointer jump: D's root is E via B)
+  union(D,F): parent[D]=E, parent[F]=E  (F joins the same component)
+
+After pointer jumping:
+  Components: {A,C}, {B,D,E,F}
+
+Min cross-edge between these two components → adds the last MST edge.</div>
+
+                <div class="gotchas">
+                    <h3>Common Mistakes</h3>
+                    <ul>
+                        <li>Boruvka deduplication is mandatory: if both endpoints of an edge pick each other, you'd double-count and create a cycle. Use parallel scan to deduplicate.</li>
+                        <li>Parallel Union-Find has race conditions on the <code>parent[]</code> array during concurrent Union calls &mdash; use CAS or lock-based Union for correctness.</li>
+                        <li>Pointer jumping in Find is idempotent (safe to execute concurrently) but Union is not &mdash; Union requires atomic compare-and-swap.</li>
+                        <li>Parallel Kruskal's total complexity: O((E/p)·log(E/p) + log(n)·(E/p + log p)) = O((E/p)·log E) for large E.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/toc.js"></script>
+</body>
+</html>

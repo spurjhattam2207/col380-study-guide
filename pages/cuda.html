@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CUDA / GPU &mdash; COL380 Study Guide</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <link rel="stylesheet" href="../css/code.css">
+    <script src="../js/theme.js"></script>
+    
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar__brand">
+            <a href="../index.html">COL380 Study Guide</a>
+            <button id="theme-toggle" title="Toggle dark mode">&#9728;</button>
+        </div>
+        <nav class="sidebar__nav">
+            <span class="nav-section-title">Course Pages</span>
+            <div class="nav-section"><a href="../index.html">Home</a></div>
+            <div class="nav-section">
+                <a href="foundations.html">1. Foundations</a>
+                <a href="foundations.html#concurrency" class="sub">Concurrency &amp; Parallelism</a>
+                <a href="foundations.html#amdahl" class="sub">Amdahl's &amp; Gustafson's Laws</a>
+                <a href="foundations.html#process-thread" class="sub">Process vs Thread</a>
+                <a href="foundations.html#cache-hierarchy" class="sub">Cache Hierarchy</a>
+                <a href="foundations.html#cache-coherence" class="sub">Cache Coherence (MESI)</a>
+                <a href="foundations.html#false-sharing" class="sub">False Sharing</a>
+            </div>
+            <div class="nav-section">
+                <a href="openmp.html">2. OpenMP</a>
+                <a href="openmp.html#fork-join" class="sub">Fork-Join Model</a>
+                <a href="openmp.html#data-sharing" class="sub">Data Sharing Clauses</a>
+                <a href="openmp.html#work-sharing" class="sub">Work-Sharing</a>
+                <a href="openmp.html#scheduling" class="sub">Scheduling</a>
+                <a href="openmp.html#synchronization" class="sub">Synchronization</a>
+                <a href="openmp.html#reduction" class="sub">Reduction</a>
+                <a href="openmp.html#tasks" class="sub">Tasks</a>
+            </div>
+            <div class="nav-section">
+                <a href="memory-models.html">3. Memory Models</a>
+                <a href="memory-models.html#sequential-consistency" class="sub">Sequential Consistency</a>
+                <a href="memory-models.html#linearizability" class="sub">Linearizability</a>
+                <a href="memory-models.html#causal-consistency" class="sub">Causal Consistency</a>
+                <a href="memory-models.html#happens-before" class="sub">Happens-Before</a>
+                <a href="memory-models.html#fences" class="sub">Memory Fences</a>
+                <a href="memory-models.html#hardware-primitives" class="sub">TAS / FAS / CAS</a>
+            </div>
+            <div class="nav-section">
+                <a href="mutual-exclusion.html">4. Mutual Exclusion</a>
+                <a href="mutual-exclusion.html#petersons" class="sub">Peterson's Algorithm</a>
+                <a href="mutual-exclusion.html#bakery" class="sub">Bakery Algorithm</a>
+                <a href="mutual-exclusion.html#lock-free" class="sub">Lock-Free / Wait-Free</a>
+            </div>
+            <div class="nav-section">
+                <a href="cuda.html" class="active">5. CUDA / GPU</a>
+                <a href="cuda.html#gpu-architecture" class="sub">GPU Architecture</a>
+                <a href="cuda.html#kernel-syntax" class="sub">Kernel Syntax</a>
+                <a href="cuda.html#memory-hierarchy" class="sub">Memory Hierarchy</a>
+                <a href="cuda.html#synchronization" class="sub">Synchronization</a>
+                <a href="cuda.html#atomics" class="sub">Atomic Operations</a>
+                <a href="cuda.html#matrix-multiply" class="sub">Matrix Multiplication</a>
+                <a href="cuda.html#streams" class="sub">CUDA Streams</a>
+            </div>
+            <div class="nav-section">
+                <a href="mpi.html">6. MPI</a>
+                <a href="mpi.html#spmd" class="sub">SPMD Model</a>
+                <a href="mpi.html#point-to-point" class="sub">Point-to-Point</a>
+                <a href="mpi.html#deadlock" class="sub">Deadlock</a>
+                <a href="mpi.html#collectives" class="sub">Collectives</a>
+                <a href="mpi.html#derived-types" class="sub">Derived Types</a>
+                <a href="mpi.html#cartesian" class="sub">Cartesian Topologies</a>
+                <a href="mpi.html#algorithms" class="sub">Parallel Algorithms</a>
+            </div>
+            <div class="nav-section">
+                <a href="parallel-algorithms.html">7. Parallel Algorithms</a>
+                <a href="parallel-algorithms.html#pram" class="sub">PRAM Model</a>
+                <a href="parallel-algorithms.html#prefix-sum" class="sub">Prefix Sum</a>
+                <a href="parallel-algorithms.html#radix-sort" class="sub">Radix Sort</a>
+                <a href="parallel-algorithms.html#bfs" class="sub">Parallel BFS</a>
+                <a href="parallel-algorithms.html#dfs" class="sub">Parallel DFS</a>
+                <a href="parallel-algorithms.html#kruskal" class="sub">Kruskal's MST</a>
+            </div>
+        </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <button class="hamburger" id="hamburger">&#9776;</button>
+    <main class="content">
+        <div class="content__inner">
+            <div class="page-header">
+                <h1>CUDA / GPU Programming</h1>
+                <p class="subtitle">Massively parallel computing on NVIDIA GPUs</p>
+            </div>
+
+            <div class="quick-ref">
+                <div class="quick-ref-item"><span class="quick-ref-label">Compile</span><code>nvcc -O3 -o name file.cu</code></div>
+                <div class="quick-ref-item"><span class="quick-ref-label">With OMP</span><code>nvcc -O3 -Xcompiler "-O3 -fopenmp" -lm -o name file.cu -lgomp</code></div>
+                <div class="quick-ref-item"><span class="quick-ref-label">Header</span><code>#include &lt;cuda_runtime.h&gt;</code></div>
+            </div>
+
+            <section id="gpu-architecture">
+                <h2 id="gpu-architecture">GPU Architecture</h2>
+                <div class="diagram">GPU
+&#9500;&#9472; Streaming Multiprocessors (SMs)  &#8592; like CPU cores, but many (1000s)
+&#9474;   &#9500;&#9472; CUDA Cores (FP32/INT32 units)
+&#9474;   &#9500;&#9472; Warp Schedulers (2-4 per SM)
+&#9474;   &#9500;&#9472; Register File (~65536 registers / SM)
+&#9474;   &#9500;&#9472; Shared Memory / L1 Cache (48 KB configurable)
+&#9474;   &#9492;&#9472; Tensor Cores (Ampere+: for FP16/BF16 matrix ops)
+&#9500;&#9472; L2 Cache (shared across all SMs)
+&#9492;&#9472; Global Memory (DRAM, e.g., 80 GB A100)
+
+Execution Hierarchy:
+  Grid  &gt; Blocks &gt; Warps &gt; Threads
+  
+  Grid:   collection of thread blocks (can be 1D/2D/3D)
+  Block:  group of threads sharing shared memory &amp; can synchronise
+  Warp:   32 threads that execute SIMT (same instruction simultaneously)
+  Thread: individual execution unit</div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Concept</th><th>Value</th><th>Notes</th></tr></thead>
+                        <tbody>
+                            <tr><td>Warp size</td><td>32 threads</td><td>Hardware minimum scheduling unit; all 32 execute same instruction</td></tr>
+                            <tr><td>Max threads/block</td><td>1024</td><td>Product of blockDim.x * blockDim.y * blockDim.z</td></tr>
+                            <tr><td>Max blocks/grid</td><td>2&#179; per dim</td><td>Huge; usually not the bottleneck</td></tr>
+                            <tr><td>Shared memory</td><td>48 KB / block</td><td>Configurable vs L1; fast, on-chip</td></tr>
+                            <tr><td>Registers</td><td>~255 / thread</td><td>Excess causes "register spilling" to slow local memory</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Warp Divergence</h3>
+                <p>All 32 threads in a warp execute the <em>same instruction</em> (SIMT). If threads branch differently (e.g., <code>if (threadIdx.x % 2)</code>), both paths execute serially with inactive threads masked. This is called <strong>warp divergence</strong> and halves throughput.</p>
+                <div class="snippet"><pre><code class="language-cuda">// BAD: every-other-thread divergence — 50% utilization per branch
+if (threadIdx.x % 2 == 0)
+    A[idx] = compute_heavy(idx);
+else
+    A[idx] = 0;
+
+// BETTER: rearrange data so all threads in a warp take the same branch
+// Or use predicated execution: mask the operation</code></pre></div>
+            </section>
+
+            <section id="kernel-syntax">
+                <h2 id="kernel-syntax">Kernel Syntax</h2>
+
+                <h3>Function Qualifiers</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Qualifier</th><th>Callable from</th><th>Runs on</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>__global__</code></td><td>Host (CPU) or device</td><td>Device (GPU)</td></tr>
+                            <tr><td><code>__device__</code></td><td>Device only</td><td>Device only</td></tr>
+                            <tr><td><code>__host__</code></td><td>Host only</td><td>Host only</td></tr>
+                            <tr><td><code>__host__ __device__</code></td><td>Both</td><td>Both (compiled twice)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Built-in Variables</h3>
+                <div class="snippet"><pre><code class="language-cuda">// Inside a __global__ kernel:
+threadIdx.x / .y / .z   // thread index within its block
+blockIdx.x  / .y / .z   // block index within the grid
+blockDim.x  / .y / .z   // block dimensions (threads per block)
+gridDim.x   / .y / .z   // grid dimensions (blocks per grid)
+
+// 1D kernel: standard index calculation
+int idx = blockIdx.x * blockDim.x + threadIdx.x;
+
+// 2D kernel: for matrix operations
+int row = blockIdx.y * blockDim.y + threadIdx.y;  // row index
+int col = blockIdx.x * blockDim.x + threadIdx.x;  // col index</code></pre></div>
+
+                <h3>Kernel Launch &amp; Error Checking</h3>
+                <div class="snippet"><pre><code class="language-cuda">// Launch syntax: kernel&lt;&lt;&lt;grid, block, shared_mem_bytes, stream&gt;&gt;&gt;(args)
+dim3 block(256);                           // 256 threads per block
+dim3 grid((N + 255) / 256);               // enough blocks to cover N elements
+
+myKernel&lt;&lt;&lt;grid, block&gt;&gt;&gt;(dA, dB, N);    // async launch
+cudaDeviceSynchronize();                   // wait for kernel to complete
+
+// 2D launch for matrix operations:
+dim3 block2d(16, 16);                          // 256 threads per block
+dim3 grid2d((M + 15) / 16, (N + 15) / 16);    // enough blocks
+matMulKernel&lt;&lt;&lt;grid2d, block2d&gt;&gt;&gt;(dA, dB, dC, N, M, K);
+
+// CUDA_CHECK macro (from tensor_bench.cu):
+#define CUDA_CHECK(call) do { \
+    cudaError_t _e = (call); \
+    if (_e != cudaSuccess) { \
+        fprintf(stderr, &quot;CUDA error %s:%d  %s\n&quot;, \
+                __FILE__, __LINE__, cudaGetErrorString(_e)); \
+        exit(EXIT_FAILURE); \
+    } \
+} while (0)
+
+// Usage:
+CUDA_CHECK(cudaMalloc(&amp;dA, N * sizeof(float)));
+CUDA_CHECK(cudaMemcpy(dA, A, N*sizeof(float), cudaMemcpyHostToDevice));</code></pre></div>
+
+                <h3>Memory Management</h3>
+                <div class="snippet"><pre><code class="language-cuda">float *dA;
+CUDA_CHECK(cudaMalloc(&amp;dA, N * sizeof(float)));              // allocate device memory
+CUDA_CHECK(cudaMemcpy(dA, A, N*sizeof(float), cudaMemcpyHostToDevice));   // H→D
+CUDA_CHECK(cudaMemcpy(A, dA, N*sizeof(float), cudaMemcpyDeviceToHost));   // D→H
+CUDA_CHECK(cudaMemset(dA, 0, N * sizeof(float)));            // zero device memory
+cudaFree(dA);                                                // free device memory
+
+// Unified Memory (simpler but slower):
+float *uA;
+cudaMallocManaged(&amp;uA, N * sizeof(float));  // accessible from both CPU and GPU
+// ... use uA on both CPU and GPU ...
+cudaFree(uA);</code></pre></div>
+            </section>
+
+            <section id="memory-hierarchy">
+                <h2 id="memory-hierarchy">Memory Hierarchy</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Memory Type</th><th>Location</th><th>Cached</th><th>Scope</th><th>Lifetime</th><th>Approx BW</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Register</strong></td><td>On-chip (per SM)</td><td>N/A</td><td>Thread</td><td>Thread</td><td>Highest</td></tr>
+                            <tr><td><strong>Local</strong></td><td>Off-chip (DRAM)</td><td>L1/L2</td><td>Thread</td><td>Thread</td><td>Same as Global</td></tr>
+                            <tr><td><strong>Shared</strong></td><td>On-chip (per block)</td><td>N/A (SRAM)</td><td>Block</td><td>Block</td><td>~15 TB/s (A100)</td></tr>
+                            <tr><td><strong>L1/Texture</strong></td><td>On-chip (per SM)</td><td>N/A (SRAM)</td><td>Block</td><td>Kernel</td><td>Very high</td></tr>
+                            <tr><td><strong>Constant</strong></td><td>Off-chip + cached</td><td>Yes (const cache)</td><td>All threads</td><td>App</td><td>High (broadcast)</td></tr>
+                            <tr><td><strong>Global</strong></td><td>Off-chip (DRAM)</td><td>L2</td><td>All threads</td><td>App</td><td>~2 TB/s (A100)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Declaring Different Memory Types</h3>
+                <div class="snippet"><pre><code class="language-cuda">__global__ void kernel(float *g_A) {  // g_A is in Global Memory
+    __shared__ float sA[256];           // Shared Memory (per-block, fast)
+    float reg = g_A[threadIdx.x];       // Register (local variable)
+
+    // Accessing constant memory:
+    // declare outside kernel: __constant__ float c_coeff[64];
+    // set from host: cudaMemcpyToSymbol(c_coeff, h_coeff, 64*sizeof(float));
+    // use in kernel: float val = c_coeff[idx];   // all threads read same value efficiently
+}</code></pre></div>
+
+                <h3>Memory Access Coalescing</h3>
+                <p>Global memory is accessed in 128-byte transactions. When threads in a warp access consecutive memory locations, the accesses are <strong>coalesced</strong> into one transaction. Non-coalesced access (e.g., stride, scatter) requires multiple transactions.</p>
+                <div class="snippet"><pre><code class="language-cuda">// COALESCED: thread i accesses A[i] — consecutive, merged into 1 transaction
+float val = A[blockIdx.x * blockDim.x + threadIdx.x];
+
+// NOT coalesced: thread i accesses A[i*stride] — stride &gt; 1
+float val = A[(blockIdx.x * blockDim.x + threadIdx.x) * STRIDE];  // bad!
+
+// NOT coalesced: column access in row-major matrix (stride = M)
+float val = A[threadIdx.y + threadIdx.x * M];   // strided column access</code></pre></div>
+            </section>
+
+            <section id="synchronization">
+                <h2 id="synchronization">Thread Synchronization</h2>
+                <div class="snippet"><pre><code class="language-cuda">__syncthreads();        // barrier for ALL threads in a block (most common)
+__syncwarp();           // barrier for threads in the same warp (Volta+, __activemask())
+__syncwarp(mask);       // barrier for a subset of warp threads given by mask
+
+// WARNING: __syncthreads() inside a divergent branch is UNDEFINED BEHAVIOR
+// WRONG:
+if (threadIdx.x &lt; 16) {
+    compute();
+    __syncthreads();    // only half the warp reaches this — UB!
+}
+
+// CORRECT: all threads reach __syncthreads() unconditionally
+compute_if_needed();    // may be a no-op for threadIdx.x &gt;= 16
+__syncthreads();        // all threads reach this</code></pre></div>
+
+                <h3>Memory Fences (<code>__threadfence_*</code>)</h3>
+                <p>Memory fences enforce <em>ordering</em> of memory operations without blocking threads (unlike <code>__syncthreads()</code> which is a full barrier). Use them for lock-based inter-block communication.</p>
+                <div class="snippet"><pre><code class="language-cuda">__threadfence_block();
+// Ensures all prior writes by this thread are visible to all threads in the SAME block
+// Weaker than __syncthreads() — no synchronisation, only store ordering
+
+__threadfence();
+// Ensures all prior writes by this thread are visible to ALL threads on the GPU
+// Crosses block boundaries — needed for inter-block producer/consumer patterns
+
+__threadfence_system();
+// Ensures prior writes are visible to the CPU and all GPUs
+// Required when writing to zero-copy (pinned) memory or via peer-to-peer access
+
+// Typical inter-block producer/consumer pattern:
+__global__ void producer(int *data, volatile int *flag) {
+    data[threadIdx.x] = compute();
+    __threadfence();      // ensure data[] is visible before setting flag
+    *flag = 1;            // signal consumer
+}
+__global__ void consumer(int *data, volatile int *flag) {
+    while (!*flag);       // spin-wait
+    __threadfence();      // ensure we see the writes that happened before flag was set
+    int val = data[threadIdx.x];
+}</code></pre></div>
+
+                <div class="gotchas">
+                    <h3>Common Mistakes</h3>
+                    <ul>
+                        <li><code>__syncthreads()</code> only synchronizes threads in the <em>same block</em>. There is no global barrier across blocks (use separate kernel launches instead).</li>
+                        <li>Placing <code>__syncthreads()</code> inside a conditional where some threads might skip it causes deadlock or undefined behaviour.</li>
+                        <li>After <code>__syncthreads()</code>, shared memory is visible to all threads in the block &mdash; but shared memory is NOT visible to other blocks.</li>
+                        <li><code>__threadfence()</code> is NOT a barrier — threads do not wait for each other. It only orders this thread's own memory operations.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="atomics">
+                <h2 id="atomics">Atomic Operations</h2>
+                <div class="snippet"><pre><code class="language-cuda">// Arithmetic atomics (work on global and shared memory):
+int old = atomicAdd(&amp;addr, val);      // *addr += val; returns old
+int old = atomicSub(&amp;addr, val);      // *addr -= val
+int old = atomicExch(&amp;addr, val);     // *addr = val; returns old (FAS)
+int old = atomicMax(&amp;addr, val);      // *addr = max(*addr, val)
+int old = atomicMin(&amp;addr, val);      // *addr = min(*addr, val)
+int old = atomicAnd(&amp;addr, val);      // *addr &amp;= val
+int old = atomicOr (&amp;addr, val);      // *addr |= val
+int old = atomicXor(&amp;addr, val);      // *addr ^= val
+int old = atomicInc(&amp;addr, wrap);     // *addr = (*addr &gt;= wrap) ? 0 : *addr + 1
+int old = atomicDec(&amp;addr, wrap);     // *addr = (*addr == 0 || *addr &gt; wrap) ? wrap : *addr - 1
+
+// CAS:
+int old = atomicCAS(&amp;addr, expected, desired);
+// if (*addr == expected) { *addr = desired; } else { /* no change */ }
+// returns the old value (use to check if swap succeeded)
+
+// Float atomic add (CUDA 2.x+; for double use atomicAdd on sm_60+):
+float old = atomicAdd(&amp;flt_addr, 1.0f);
+double old = atomicAdd(&amp;dbl_addr, 1.0);  // requires compute capability 6.0+</code></pre></div>
+
+                <h3>Scope &amp; Performance</h3>
+                <ul>
+                    <li><strong>Global memory atomics</strong>: serialize across the entire device. Very slow under contention.</li>
+                    <li><strong>Shared memory atomics</strong>: serialize only within a block. Much faster.</li>
+                    <li>Pattern for scalable counting: atomic into shared memory, then one thread atomically updates global.</li>
+                </ul>
+                <div class="snippet"><pre><code class="language-cuda">// Fast pattern: accumulate in shared memory, then one global atomic
+__global__ void count_kernel(int *data, int N, int *global_count) {
+    __shared__ int local_count;
+    if (threadIdx.x == 0) local_count = 0;
+    __syncthreads();
+
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx &lt; N &amp;&amp; data[idx] &gt; 0)
+        atomicAdd(&amp;local_count, 1);   // fast: shared memory atomic
+
+    __syncthreads();
+    if (threadIdx.x == 0)
+        atomicAdd(global_count, local_count);   // one global atomic per block
+}</code></pre></div>
+            </section>
+
+            <section id="matrix-multiply">
+                <h2 id="matrix-multiply">Matrix Multiplication: Naive vs Tiled</h2>
+                <p>The <code>tensor_bench.cu</code> file implements 5 variants of <code>C[N][M] += A[N][K] * B[K][M]</code> and benchmarks them. Here are the two CUDA kernels:</p>
+
+                <h3>4. Naive CUDA Kernel</h3>
+                <p>One thread per output element C[row][col]. Each thread iterates over all K elements reading directly from global memory.</p>
+                <div class="snippet"><pre><code class="language-cuda">__global__ void kernel_naive(
+    const float *A, const float *B, float *C, int n, int m, int k)
+{
+    int row = blockIdx.y * blockDim.y + threadIdx.y;   // i index into C
+    int col = blockIdx.x * blockDim.x + threadIdx.x;   // j index into C
+
+    if (row &gt;= n || col &gt;= m) return;
+
+    float acc = 0.f;
+    for (int p = 0; p &lt; k; p++)
+        acc += A[row*k + p] * B[p*m + col];   // K global reads per thread
+
+    C[row*m + col] += acc;
+}
+
+// Launch:
+dim3 block_naive(16, 16);
+dim3 grid_naive((M + 15) / 16, (N + 15) / 16);
+kernel_naive&amp;lt;&amp;lt;&amp;lt;grid_naive, block_naive&amp;gt;&amp;gt;&amp;gt;(dA, dB, dC, N, M, K);</code></pre></div>
+                <p><strong>Bottleneck:</strong> Each thread makes 2K global memory reads. For N=M=K=2048, that&#39;s 2048 DRAM reads per thread = 2048&#178; &#215; 2 &#215; 2048 = 17 GB reads. Bandwidth-limited.</p>
+
+                <h3>5. Tiled CUDA Kernel (Shared Memory)</h3>
+                <p>Threads cooperatively load tiles of A and B into fast shared memory, then multiply from SRAM. Reduces DRAM reads by a factor of <code>GPU_TILE</code>.</p>
+                <div class="snippet"><pre><code class="language-cuda">#define GPU_TILE 16
+
+__global__ void kernel_tiled(
+    const float *A, const float *B, float *C, int n, int m, int k)
+{
+    __shared__ float sA[GPU_TILE][GPU_TILE];
+    __shared__ float sB[GPU_TILE][GPU_TILE];
+
+    int row = blockIdx.y * GPU_TILE + threadIdx.y;
+    int col = blockIdx.x * GPU_TILE + threadIdx.x;
+    int ty  = threadIdx.y, tx = threadIdx.x;
+
+    float acc = 0.f;
+
+    for (int ph = 0; ph &lt; (k + GPU_TILE - 1) / GPU_TILE; ph++) {
+        // Collaborative load: each thread loads ONE element of each tile
+        int aCol = ph * GPU_TILE + tx;
+        int bRow = ph * GPU_TILE + ty;
+        sA[ty][tx] = (row &amp;lt; n &amp;amp;&amp;amp; aCol &amp;lt; k) ? A[row*k + aCol] : 0.f;
+        sB[ty][tx] = (bRow &amp;lt; k &amp;amp;&amp;amp; col &amp;lt; m) ? B[bRow*m + col] : 0.f;
+
+        __syncthreads();   // ① wait for tiles to be fully loaded
+
+        #pragma unroll
+        for (int t = 0; t &amp;lt; GPU_TILE; t++)
+            acc += sA[ty][t] * sB[t][tx];   // GPU_TILE MACs from SRAM
+
+        __syncthreads();   // ② prevent next phase overwriting sA/sB before done
+    }
+
+    if (row &amp;lt; n &amp;amp;&amp;amp; col &amp;lt; m)
+        C[row*m + col] += acc;
+}</code></pre></div>
+
+                <div class="info-box">
+                    <p><strong>Why two <code>__syncthreads()</code>?</strong> The first ensures all threads have loaded their tile element before any computation begins. The second ensures all threads have finished computing from the current tile before any thread loads the next tile (which would overwrite shared memory).</p>
+                </div>
+
+                <h3>Full Benchmark File</h3>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">cuda</span><span class="code-filename">tensor_bench.cu</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-cuda">/*
+ * tensor_bench.cu
+ *
+ * Tensor contraction benchmark:  C[N][M] += A[N][K] * B[K][M]
+ *
+ * Implementations
+ *   1. Sequential          – plain triple-loop, no parallelism
+ *   2. OMP flat            – collapse(2) + SIMD inner loop
+ *   3. OMP tiled           – 32×32 cache tiles + SIMD
+ *   4. CUDA naive          – one thread per C element, global memory only
+ *   5. CUDA tiled          – shared-memory tiling (TILE×TILE thread blocks)
+ *
+ * Compile:
+ *   nvcc -O3 -Xcompiler &quot;-O3 -march=native -fopenmp&quot; -lm \
+ *        -o tensor_bench tensor_bench.cu -lgomp
+ *
+ * Run:
+ *   ./tensor_bench
+ */
+
+#include &lt;cuda_runtime.h&gt;
+#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;math.h&gt;
+#include &lt;time.h&gt;
+
+// ─── Problem dimensions ────────────────────────────────────────────────────
+#define N     2048
+#define M     2048
+#define K     2048
+
+// ─── Tuning constants ──────────────────────────────────────────────────────
+#define CPU_TILE   32          // L1-friendly tile for OMP tiled
+#define GPU_TILE   16          // shared-mem tile for CUDA kernel
+#define RUNS        5          // repeated runs; median is reported
+
+// ─── CUDA error checking ───────────────────────────────────────────────────
+#define CUDA_CHECK(call)                                                      \
+    do {                                                                      \
+        cudaError_t _e = (call);                                              \
+        if (_e != cudaSuccess) {                                              \
+            fprintf(stderr, &quot;CUDA error %s:%d  %s\n&quot;,                        \
+                    __FILE__, __LINE__, cudaGetErrorString(_e));              \
+            exit(EXIT_FAILURE);                                               \
+        }                                                                     \
+    } while (0)
+
+
+// ══════════════════════════════════════════════════════════════════════════
+//  1. SEQUENTIAL
+// ══════════════════════════════════════════════════════════════════════════
+static void tensor_sequential(
+    const float *A, const float *B, float *C, int n, int m, int k)
+{
+    for (int i = 0; i &lt; n; i++)
+        for (int p = 0; p &lt; k; p++) {
+            float a_ip = A[i*k + p];
+            for (int j = 0; j &lt; m; j++)
+                C[i*m + j] += a_ip * B[p*m + j];
+        }
+}
+
+
+// ══════════════════════════════════════════════════════════════════════════
+//  2. OMP FLAT — collapse(2) over (i,p), SIMD on j
+// ══════════════════════════════════════════════════════════════════════════
+static void tensor_omp_flat(
+    const float *A, const float *B, float *C, int n, int m, int k)
+{
+    #pragma omp parallel for schedule(static) collapse(2)
+    for (int i = 0; i &lt; n; i++)
+        for (int p = 0; p &lt; k; p++) {
+            float a_ip = A[i*k + p];
+            #pragma omp simd
+            for (int j = 0; j &lt; m; j++)
+                C[i*m + j] += a_ip * B[p*m + j];
+        }
+}
+
+
+// ══════════════════════════════════════════════════════════════════════════
+//  3. OMP TILED — 32×32 CPU cache tiles + SIMD inner loop
+// ══════════════════════════════════════════════════════════════════════════
+static void tensor_omp_tiled(
+    const float *A, const float *B, float *C, int n, int m, int k)
+{
+    #pragma omp parallel for schedule(static)
+    for (int ii = 0; ii &lt; n; ii += CPU_TILE)
+        for (int pp = 0; pp &lt; k; pp += CPU_TILE)
+            for (int jj = 0; jj &lt; m; jj += CPU_TILE) {
+                int ie = (ii + CPU_TILE &lt; n) ? ii + CPU_TILE : n;
+                int pe = (pp + CPU_TILE &lt; k) ? pp + CPU_TILE : k;
+                int je = (jj + CPU_TILE &lt; m) ? jj + CPU_TILE : m;
+                for (int i = ii; i &lt; ie; i++)
+                    for (int p = pp; p &lt; pe; p++) {
+                        float a_ip = A[i*k + p];
+                        #pragma omp simd
+                        for (int j = jj; j &lt; je; j++)
+                            C[i*m + j] += a_ip * B[p*m + j];
+                    }
+            }
+}
+
+
+// ══════════════════════════════════════════════════════════════════════════
+//  4. CUDA NAIVE
+//     Grid  : (ceil(M/16), ceil(N/16)) blocks
+//     Block : (16, 16) threads  →  thread (tx,ty) computes C[ty][tx]
+//             within its (blockRow, blockCol) tile
+//     Each thread iterates over all K elements in global memory.
+//     No shared memory; every access to A and B hits DRAM.
+// ══════════════════════════════════════════════════════════════════════════
+__global__ void kernel_naive(
+    const float * __restrict__ A,
+    const float * __restrict__ B,
+          float * __restrict__ C,
+    int n, int m, int k)
+{
+    int row = blockIdx.y * blockDim.y + threadIdx.y;   // i index into C
+    int col = blockIdx.x * blockDim.x + threadIdx.x;   // j index into C
+
+    if (row &gt;= n || col &gt;= m) return;
+
+    float acc = 0.f;
+    for (int p = 0; p &lt; k; p++)
+        acc += A[row*k + p] * B[p*m + col];
+
+    C[row*m + col] += acc;
+}
+
+
+// ══════════════════════════════════════════════════════════════════════════
+//  5. CUDA TILED (shared memory)
+//     Each (GPU_TILE × GPU_TILE) block cooperatively loads tiles of A and B
+//     into shared memory, then each thread accumulates its partial dot
+//     product from fast on-chip SRAM instead of DRAM.
+//
+//     Memory access pattern per phase:
+//       sA[ty][tx] ← A[row][phase*TILE + tx]   (coalesced row load)
+//       sB[ty][tx] ← B[phase*TILE + ty][col]   (coalesced col load)
+//     After __syncthreads(), each thread does GPU_TILE MACs from SRAM.
+//     Total DRAM traffic: O(N*K/TILE + K*M/TILE) instead of O(N*K*M).
+// ══════════════════════════════════════════════════════════════════════════
+__global__ void kernel_tiled(
+    const float * __restrict__ A,
+    const float * __restrict__ B,
+          float * __restrict__ C,
+    int n, int m, int k)
+{
+    __shared__ float sA[GPU_TILE][GPU_TILE];
+    __shared__ float sB[GPU_TILE][GPU_TILE];
+
+    int row = blockIdx.y * GPU_TILE + threadIdx.y;
+    int col = blockIdx.x * GPU_TILE + threadIdx.x;
+    int ty  = threadIdx.y;
+    int tx  = threadIdx.x;
+
+    float acc = 0.f;
+
+    // Iterate over K in phases of GPU_TILE
+    for (int ph = 0; ph &lt; (k + GPU_TILE - 1) / GPU_TILE; ph++) {
+
+        // Collaborative load: each thread loads one element of the tile
+        int aCol = ph * GPU_TILE + tx;
+        int bRow = ph * GPU_TILE + ty;
+
+        sA[ty][tx] = (row &lt; n &amp;&amp; aCol &lt; k) ? A[row*k + aCol] : 0.f;
+        sB[ty][tx] = (bRow &lt; k &amp;&amp; col &lt; m) ? B[bRow*m + col] : 0.f;
+
+        __syncthreads();   // wait until both tiles are fully loaded
+
+        // Each thread computes GPU_TILE multiply-adds from shared memory
+        #pragma unroll
+        for (int t = 0; t &lt; GPU_TILE; t++)
+            acc += sA[ty][t] * sB[t][tx];
+
+        __syncthreads();   // prevent next phase from overwriting sA/sB
+    }
+
+    if (row &lt; n &amp;&amp; col &lt; m)
+        C[row*m + col] += acc;
+}
+
+
+// ══════════════════════════════════════════════════════════════════════════
+//  Utility helpers
+// ══════════════════════════════════════════════════════════════════════════
+static double now_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &amp;ts);
+    return ts.tv_sec * 1e3 + ts.tv_nsec / 1e6;
+}
+
+static double median(double *v, int n) {
+    for (int i = 1; i &lt; n; i++) {
+        double key = v[i]; int j = i-1;
+        while (j &gt;= 0 &amp;&amp; v[j] &gt; key) { v[j+1] = v[j]; j--; }
+        v[j+1] = key;
+    }
+    return v[n/2];
+}
+
+static float *alloc_cpu(int size) {
+    float *p = (float *)aligned_alloc(64, size * sizeof(float));
+    for (int i = 0; i &lt; size; i++) p[i] = (float)rand() / RAND_MAX;
+    return p;
+}
+
+static float max_err(const float *ref, const float *cmp, int size) {
+    float e = 0.f;
+    for (int i = 0; i &lt; size; i++) {
+        float d = fabsf(ref[i] - cmp[i]);
+        if (d &gt; e) e = d;
+    }
+    return e;
+}
+
+// ASCII progress bar scaled to ms_ref
+static void bar(double ms, double ms_ref) {
+    int w = (int)(40.0 * ms / ms_ref);
+    if (w &lt; 1) w = 1;
+    if (w &gt; 40) w = 40;
+    printf(&quot;[&quot;);
+    for (int i = 0; i &lt; w;  i++) putchar(&#x27;#&#x27;);
+    for (int i = w; i &lt; 40; i++) putchar(&#x27;.&#x27;);
+    printf(&quot;]&quot;);
+}
+
+// Row printer
+static void row(const char *label, double ms, double gf,
+                double speedup, double ms_ref, float err, int check)
+{
+    printf(&quot;  %-30s %7.2f  %8.3f  %7.2fx   &quot;,
+           label, ms, gf, speedup);
+    bar(ms, ms_ref);
+    if (check)
+        printf(&quot;  %.2e %s&quot;, err, err &lt; 5e-3f ? &quot;OK&quot; : &quot;FAIL&quot;);
+    printf(&quot;\n&quot;);
+}
+
+
+// ══════════════════════════════════════════════════════════════════════════
+//  Main
+// ══════════════════════════════════════════════════════════════════════════
+int main(void) {
+    srand(42);
+
+    // ── GPU info ──────────────────────────────────────────────────────────
+    cudaDeviceProp prop;
+    CUDA_CHECK(cudaGetDeviceProperties(&amp;prop, 0));
+
+    int nthreads;
+    #pragma omp parallel
+    #pragma omp single
+    nthreads = omp_get_num_threads();
+
+    const double FLOPS  = 2.0 * N * M * K;   // 2 ops per MAC
+    const int    SZ     = N * M;
+
+    // ── Host allocations ──────────────────────────────────────────────────
+    float *A     = alloc_cpu(N*K);
+    float *B     = alloc_cpu(K*M);
+    float *C_ref = (float *)aligned_alloc(64, SZ*sizeof(float));
+    float *C_cmp = (float *)aligned_alloc(64, SZ*sizeof(float));
+
+    // ── Device allocations ────────────────────────────────────────────────
+    float *dA, *dB, *dC;
+    CUDA_CHECK(cudaMalloc(&amp;dA, N*K*sizeof(float)));
+    CUDA_CHECK(cudaMalloc(&amp;dB, K*M*sizeof(float)));
+    CUDA_CHECK(cudaMalloc(&amp;dC,  SZ*sizeof(float)));
+
+    CUDA_CHECK(cudaMemcpy(dA, A, N*K*sizeof(float), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(dB, B, K*M*sizeof(float), cudaMemcpyHostToDevice));
+
+    // CUDA event timers (measure pure kernel time, no H↔D transfer)
+    cudaEvent_t ev0, ev1;
+    CUDA_CHECK(cudaEventCreate(&amp;ev0));
+    CUDA_CHECK(cudaEventCreate(&amp;ev1));
+
+    dim3 block_naive(16, 16);
+    dim3 grid_naive((M + 15) / 16, (N + 15) / 16);
+
+    dim3 block_tile(GPU_TILE, GPU_TILE);
+    dim3 grid_tile((M + GPU_TILE-1) / GPU_TILE,
+                   (N + GPU_TILE-1) / GPU_TILE);
+
+    // ── Header ────────────────────────────────────────────────────────────
+    printf(&quot;\n&quot;);
+    printf(&quot;  Tensor contraction : C[%d][%d] += A[%d][%d] × B[%d][%d]\n&quot;,
+           N,M, N,K, K,M);
+    printf(&quot;  FLOPs per run      : %.3f MFLOP\n&quot;, FLOPS/1e6);
+    printf(&quot;  CPU threads (OMP)  : %d\n&quot;, nthreads);
+    printf(&quot;  GPU                : %s  (%d SMs, %.0f MB)\n&quot;,
+           prop.name, prop.multiProcessorCount,
+           prop.totalGlobalMem / 1e6);
+    printf(&quot;  Timed runs         : %d  (median reported)\n&quot;, RUNS);
+    printf(&quot;  Note: CUDA times = kernel-only (excludes H↔D transfer)\n&quot;);
+    printf(&quot;\n&quot;);
+    printf(&quot;  %-30s %7s  %8s  %7s   %-40s  %s\n&quot;,
+           &quot;Variant&quot;, &quot;ms&quot;, &quot;GFLOP/s&quot;, &quot;Speedup&quot;, &quot;Relative time (vs sequential)&quot;, &quot;Max |err|&quot;);
+    printf(&quot;  %s\n&quot;,
+           &quot;──────────────────────────────────────────────────────────────&quot;
+           &quot;──────────────────────────────────────────────&quot;);
+
+    double ms_seq = 0, ms_ref_for_bar;
+    double times[RUNS];
+
+    // ── 1. Sequential (this becomes the reference) ────────────────────────
+    for (int r = 0; r &lt; RUNS; r++) {
+        memset(C_ref, 0, SZ*sizeof(float));
+        double t0 = now_ms();
+        tensor_sequential(A, B, C_ref, N, M, K);
+        times[r] = now_ms() - t0;
+    }
+    ms_seq         = median(times, RUNS);
+    ms_ref_for_bar = ms_seq;
+    row(&quot;Sequential&quot;, ms_seq, FLOPS/ms_seq/1e6, 1.0, ms_ref_for_bar, 0.f, 0);
+
+    // ── 2. OMP flat ───────────────────────────────────────────────────────
+    for (int r = 0; r &lt; RUNS; r++) {
+        memset(C_cmp, 0, SZ*sizeof(float));
+        double t0 = now_ms();
+        tensor_omp_flat(A, B, C_cmp, N, M, K);
+        times[r] = now_ms() - t0;
+    }
+    double ms_omp = median(times, RUNS);
+    float  e_omp  = max_err(C_ref, C_cmp, SZ);
+    row(&quot;OMP flat (collapse+SIMD)&quot;, ms_omp, FLOPS/ms_omp/1e6,
+        ms_seq/ms_omp, ms_ref_for_bar, e_omp, 1);
+
+    // ── 3. OMP tiled ──────────────────────────────────────────────────────
+    for (int r = 0; r &lt; RUNS; r++) {
+        memset(C_cmp, 0, SZ*sizeof(float));
+        double t0 = now_ms();
+        tensor_omp_tiled(A, B, C_cmp, N, M, K);
+        times[r] = now_ms() - t0;
+    }
+    double ms_tile = median(times, RUNS);
+    float  e_tile  = max_err(C_ref, C_cmp, SZ);
+    row(&quot;OMP tiled (32×32+SIMD)&quot;, ms_tile, FLOPS/ms_tile/1e6,
+        ms_seq/ms_tile, ms_ref_for_bar, e_tile, 1);
+
+    // ── 4. CUDA naive ─────────────────────────────────────────────────────
+    for (int r = 0; r &lt; RUNS; r++) {
+        CUDA_CHECK(cudaMemset(dC, 0, SZ*sizeof(float)));
+        CUDA_CHECK(cudaEventRecord(ev0));
+        kernel_naive&lt;&lt;&lt;grid_naive, block_naive&gt;&gt;&gt;(dA, dB, dC, N, M, K);
+        CUDA_CHECK(cudaEventRecord(ev1));
+        CUDA_CHECK(cudaEventSynchronize(ev1));
+        float ms_f;
+        CUDA_CHECK(cudaEventElapsedTime(&amp;ms_f, ev0, ev1));
+        times[r] = (double)ms_f;
+    }
+    double ms_cn = median(times, RUNS);
+    CUDA_CHECK(cudaMemset(dC, 0, SZ*sizeof(float)));
+    kernel_naive&lt;&lt;&lt;grid_naive, block_naive&gt;&gt;&gt;(dA, dB, dC, N, M, K);
+    CUDA_CHECK(cudaMemcpy(C_cmp, dC, SZ*sizeof(float), cudaMemcpyDeviceToHost));
+    float e_cn = max_err(C_ref, C_cmp, SZ);
+    row(&quot;CUDA naive (global mem)&quot;, ms_cn, FLOPS/ms_cn/1e6,
+        ms_seq/ms_cn, ms_ref_for_bar, e_cn, 1);
+
+    // ── 5. CUDA tiled (shared memory) ─────────────────────────────────────
+    for (int r = 0; r &lt; RUNS; r++) {
+        CUDA_CHECK(cudaMemset(dC, 0, SZ*sizeof(float)));
+        CUDA_CHECK(cudaEventRecord(ev0));
+        kernel_tiled&lt;&lt;&lt;grid_tile, block_tile&gt;&gt;&gt;(dA, dB, dC, N, M, K);
+        CUDA_CHECK(cudaEventRecord(ev1));
+        CUDA_CHECK(cudaEventSynchronize(ev1));
+        float ms_f;
+        CUDA_CHECK(cudaEventElapsedTime(&amp;ms_f, ev0, ev1));
+        times[r] = (double)ms_f;
+    }
+    double ms_ct = median(times, RUNS);
+    CUDA_CHECK(cudaMemset(dC, 0, SZ*sizeof(float)));
+    kernel_tiled&lt;&lt;&lt;grid_tile, block_tile&gt;&gt;&gt;(dA, dB, dC, N, M, K);
+    CUDA_CHECK(cudaMemcpy(C_cmp, dC, SZ*sizeof(float), cudaMemcpyDeviceToHost));
+    float e_ct = max_err(C_ref, C_cmp, SZ);
+    row(&quot;CUDA tiled (shared mem)&quot;, ms_ct, FLOPS/ms_ct/1e6,
+        ms_seq/ms_ct, ms_ref_for_bar, e_ct, 1);
+
+    // ── H↔D transfer cost (informational) ────────────────────────────────
+    float ms_h2d_f;
+    CUDA_CHECK(cudaEventRecord(ev0));
+    CUDA_CHECK(cudaMemcpy(dA, A, N*K*sizeof(float), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(dB, B, K*M*sizeof(float), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaEventRecord(ev1));
+    CUDA_CHECK(cudaEventSynchronize(ev1));
+    CUDA_CHECK(cudaEventElapsedTime(&amp;ms_h2d_f, ev0, ev1));
+
+    float ms_d2h_f;
+    CUDA_CHECK(cudaEventRecord(ev0));
+    CUDA_CHECK(cudaMemcpy(C_cmp, dC, SZ*sizeof(float), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaEventRecord(ev1));
+    CUDA_CHECK(cudaEventSynchronize(ev1));
+    CUDA_CHECK(cudaEventElapsedTime(&amp;ms_d2h_f, ev0, ev1));
+
+    double ms_total_cuda = ms_ct + ms_h2d_f + ms_d2h_f;
+
+    // ── Summary ───────────────────────────────────────────────────────────
+    printf(&quot;\n&quot;);
+    printf(&quot;  ┌─ H↔D transfer breakdown ─────────────────────────────────┐\n&quot;);
+    printf(&quot;  │  Host → Device (A + B)   : %7.3f ms                     │\n&quot;,
+           (double)ms_h2d_f);
+    printf(&quot;  │  Device → Host (C)       : %7.3f ms                     │\n&quot;,
+           (double)ms_d2h_f);
+    printf(&quot;  │  CUDA tiled kernel       : %7.3f ms                     │\n&quot;, ms_ct);
+    printf(&quot;  │  CUDA tiled end-to-end   : %7.3f ms  (%.2fx vs sequential) │\n&quot;,
+           ms_total_cuda, ms_seq / ms_total_cuda);
+    printf(&quot;  └──────────────────────────────────────────────────────────┘\n&quot;);
+    printf(&quot;\n&quot;);
+
+    // ── Cleanup ───────────────────────────────────────────────────────────
+    cudaEventDestroy(ev0); cudaEventDestroy(ev1);
+    cudaFree(dA); cudaFree(dB); cudaFree(dC);
+    free(A); free(B); free(C_ref); free(C_cmp);
+    return 0;
+}
+</code></pre></div>
+
+                <div class="gotchas">
+                    <h3>Common Mistakes</h3>
+                    <ul>
+                        <li><strong>Shared memory bank conflicts:</strong> 32 banks, 4 bytes each. If multiple threads access the same bank simultaneously, they serialize. Padding shared arrays by 1 column avoids conflicts: <code>__shared__ float sA[TILE][TILE+1];</code></li>
+                        <li><strong>Forgetting <code>cudaDeviceSynchronize()</code>:</strong> Kernel launches are async. Without sync, you may read device results before the kernel finishes.</li>
+                        <li><strong>Wrong memcpy direction:</strong> <code>cudaMemcpyHostToDevice</code> vs <code>cudaMemcpyDeviceToHost</code> are easy to swap &mdash; results will be garbage.</li>
+                        <li><strong>L2 cache is not magic:</strong> Even though A100 has 48 MB L2, for 2048&#178; float matrices (16 MB each), you still need tiling to fit in L2 across the full K dimension.</li>
+                        <li><strong>Register pressure:</strong> Using too many local variables per thread forces register spilling to local memory (as slow as global). Check with <code>nvcc --ptxas-options=-v</code>.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="streams">
+                <h2 id="streams">CUDA Streams</h2>
+                <p>A <strong>stream</strong> is a sequence of CUDA operations that execute in-order on the GPU. Operations in <em>different</em> streams may overlap — this lets you hide H2D transfer latency behind kernel execution and D2H transfer behind the next kernel.</p>
+
+                <h3>Default vs Explicit Streams</h3>
+                <div class="snippet"><pre><code class="language-cuda">// Default stream (stream 0): all operations are serialized
+cudaMemcpy(dA, hA, size, cudaMemcpyHostToDevice);   // blocks until done
+kernel&lt;&lt;&lt;grid, block&gt;&gt;&gt;(dA);                         // queued after memcpy
+cudaMemcpy(hC, dC, size, cudaMemcpyDeviceToHost);   // queued after kernel
+
+// Explicit streams: overlapping is possible
+cudaStream_t s1, s2;
+cudaStreamCreate(&amp;s1);
+cudaStreamCreate(&amp;s2);
+
+// Async copies require pinned (page-locked) host memory
+float *hA_pinned;
+cudaMallocHost(&amp;hA_pinned, size);   // pinned allocation
+
+// Now overlap across streams:
+cudaMemcpyAsync(dA, hA_pinned, size, cudaMemcpyHostToDevice, s1);
+kernel&lt;&lt;&lt;grid, block, 0, s1&gt;&gt;&gt;(dA, dC);              // 3rd launch param=shared mem, 4th=stream
+cudaMemcpyAsync(hC, dC, size, cudaMemcpyDeviceToHost, s1);
+
+// Synchronise: wait for specific stream or all streams
+cudaStreamSynchronize(s1);   // wait for s1 only
+cudaDeviceSynchronize();     // wait for ALL streams
+
+cudaStreamDestroy(s1);
+cudaStreamDestroy(s2);
+cudaFreeHost(hA_pinned);</code></pre></div>
+
+                <h3>Overlap Pattern: Double Buffering</h3>
+                <p>Split data into chunks; while stream A processes chunk <em>i</em>, stream B transfers chunk <em>i+1</em>. Requires two device buffers and two pinned host buffers.</p>
+                <div class="diagram">Time →
+Stream A: [H2D chunk 0] [kernel chunk 0] [D2H chunk 0]
+Stream B:               [H2D chunk 1]    [kernel chunk 1] [D2H chunk 1]
+                                          ↑ overlap ↑
+
+Without streams (default): [H2D 0][kernel 0][D2H 0][H2D 1][kernel 1][D2H 1]  -- fully sequential
+With 2 streams:             [H2D 0][H2D 1 overlap][kernel 0][kernel 1 overlap]... -- up to 3× overlap</div>
+
+                <h3>Stream Events</h3>
+                <div class="snippet"><pre><code class="language-cuda">cudaEvent_t ev;
+cudaEventCreate(&amp;ev);
+
+cudaEventRecord(ev, s1);         // record event in stream s1
+cudaStreamWaitEvent(s2, ev, 0);  // s2 waits until ev is reached in s1 (cross-stream dependency)
+cudaEventSynchronize(ev);        // CPU waits for ev
+float ms;
+cudaEventElapsedTime(&amp;ms, ev_start, ev_end);  // measure kernel time in ms
+
+cudaEventDestroy(ev);</code></pre></div>
+
+                <div class="gotchas">
+                    <h3>Common Mistakes</h3>
+                    <ul>
+                        <li><strong>Pageable host memory blocks overlap:</strong> <code>cudaMemcpyAsync</code> with pageable (non-pinned) memory behaves like synchronous copy — no overlap occurs. Always use <code>cudaMallocHost</code> for async transfers.</li>
+                        <li><strong>Default stream serialises everything:</strong> Operations in the default stream (0) block all other streams and are blocked by them. Use <code>cudaStreamNonBlocking</code> flag to create a truly independent stream.</li>
+                        <li><strong>Missing stream sync before reading results:</strong> After async copies, the CPU must call <code>cudaStreamSynchronize</code> or <code>cudaDeviceSynchronize</code> before accessing the host buffer.</li>
+                        <li><strong>Events required for timing:</strong> CPU-side timers include scheduling overhead. Use <code>cudaEventRecord</code>/<code>cudaEventElapsedTime</code> for accurate kernel timing.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cuda.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/toc.js"></script>
+</body>
+</html>

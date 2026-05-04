@@ -1,0 +1,151 @@
+/* ── Code Block Container ──────────────────────────────────────────────── */
+.code-block {
+    margin: 1.25rem 0 2rem;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+}
+
+/* ── Code Header (filename + copy btn) ────────────────────────────────── */
+.code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1a1f2e;
+    padding: 0.5rem 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: #8a9ab8;
+    border-bottom: 1px solid #2d3748;
+}
+
+.code-lang {
+    display: inline-block;
+    background: #2d3748;
+    color: #a5b4fc;
+    border-radius: 3px;
+    padding: 0.1em 0.5em;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-right: 0.5rem;
+}
+
+.code-filename {
+    color: #c9d1e0;
+    font-weight: 500;
+}
+
+.copy-btn {
+    background: #2d3748;
+    border: 1px solid #3d4a5c;
+    color: #8a9ab8;
+    border-radius: 4px;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.75rem;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s, color 0.15s;
+}
+
+.copy-btn:hover { background: #3d4a5c; color: #e2e8f0; }
+.copy-btn.copied { background: #065f46; color: #6ee7b7; border-color: #065f46; }
+
+/* ── Prism overrides ───────────────────────────────────────────────────── */
+.code-block pre[class*="language-"] {
+    margin: 0;
+    border-radius: 0;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    max-height: 600px;
+    overflow: auto;
+    border: none;
+    background: #1a1f2e;
+}
+
+.code-block code[class*="language-"] {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: inherit;
+    background: transparent;
+    padding: 0;
+    color: inherit;
+}
+
+/* Line numbers plugin */
+.line-numbers .line-numbers-rows {
+    border-right: 1px solid #2d3748;
+}
+
+/* Prism token colours — custom warm palette */
+.token.comment,
+.token.block-comment,
+.token.prolog,
+.token.doctype,
+.token.cdata               { color: #5f7a8a; }
+
+.token.punctuation         { color: #94a3b8; }
+.token.property,
+.token.tag,
+.token.constant,
+.token.symbol              { color: #f472b6; }
+
+.token.boolean,
+.token.number              { color: #fb923c; }
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin             { color: #86efac; }
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string        { color: #67e8f9; }
+
+.token.atrule,
+.token.attr-value,
+.token.keyword             { color: #818cf8; font-weight: 500; }
+
+.token.function            { color: #fbbf24; }
+
+.token.regex,
+.token.important,
+.token.variable            { color: #f87171; }
+
+/* ── Inline signature boxes (for API docs) ─────────────────────────────── */
+.api-sig {
+    background: #1a1f2e;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.7rem 1rem;
+    margin: 0.75rem 0 1.25rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    color: #e2e8f0;
+    overflow-x: auto;
+}
+
+.api-sig .api-name { color: #fbbf24; }
+.api-sig .api-type { color: #818cf8; }
+.api-sig .api-param { color: #86efac; }
+.api-sig .api-comment { color: #5f7a8a; font-style: italic; }
+
+/* ── Small code snippet (not full file, no line nums) ──────────────────── */
+.snippet {
+    background: #1a1f2e;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 1rem 0 1.5rem;
+    border: 1px solid var(--border);
+}
+
+.snippet pre {
+    margin: 0;
+    padding: 1rem;
+    font-size: 0.82rem;
+    overflow-x: auto;
+}

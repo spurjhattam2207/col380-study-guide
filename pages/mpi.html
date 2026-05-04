@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI &mdash; COL380 Study Guide</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <link rel="stylesheet" href="../css/code.css">
+    <script src="../js/theme.js"></script>
+    
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar__brand">
+            <a href="../index.html">COL380 Study Guide</a>
+            <button id="theme-toggle" title="Toggle dark mode">&#9728;</button>
+        </div>
+        <nav class="sidebar__nav">
+            <span class="nav-section-title">Course Pages</span>
+            <div class="nav-section"><a href="../index.html">Home</a></div>
+            <div class="nav-section">
+                <a href="foundations.html">1. Foundations</a>
+                <a href="foundations.html#concurrency" class="sub">Concurrency &amp; Parallelism</a>
+                <a href="foundations.html#amdahl" class="sub">Amdahl's &amp; Gustafson's Laws</a>
+                <a href="foundations.html#process-thread" class="sub">Process vs Thread</a>
+                <a href="foundations.html#cache-hierarchy" class="sub">Cache Hierarchy</a>
+                <a href="foundations.html#cache-coherence" class="sub">Cache Coherence (MESI)</a>
+                <a href="foundations.html#false-sharing" class="sub">False Sharing</a>
+            </div>
+            <div class="nav-section">
+                <a href="openmp.html">2. OpenMP</a>
+                <a href="openmp.html#fork-join" class="sub">Fork-Join Model</a>
+                <a href="openmp.html#data-sharing" class="sub">Data Sharing Clauses</a>
+                <a href="openmp.html#work-sharing" class="sub">Work-Sharing</a>
+                <a href="openmp.html#scheduling" class="sub">Scheduling</a>
+                <a href="openmp.html#synchronization" class="sub">Synchronization</a>
+                <a href="openmp.html#reduction" class="sub">Reduction</a>
+                <a href="openmp.html#tasks" class="sub">Tasks</a>
+            </div>
+            <div class="nav-section">
+                <a href="memory-models.html">3. Memory Models</a>
+                <a href="memory-models.html#sequential-consistency" class="sub">Sequential Consistency</a>
+                <a href="memory-models.html#linearizability" class="sub">Linearizability</a>
+                <a href="memory-models.html#causal-consistency" class="sub">Causal Consistency</a>
+                <a href="memory-models.html#happens-before" class="sub">Happens-Before</a>
+                <a href="memory-models.html#fences" class="sub">Memory Fences</a>
+                <a href="memory-models.html#hardware-primitives" class="sub">TAS / FAS / CAS</a>
+            </div>
+            <div class="nav-section">
+                <a href="mutual-exclusion.html">4. Mutual Exclusion</a>
+                <a href="mutual-exclusion.html#petersons" class="sub">Peterson's Algorithm</a>
+                <a href="mutual-exclusion.html#bakery" class="sub">Bakery Algorithm</a>
+                <a href="mutual-exclusion.html#lock-free" class="sub">Lock-Free / Wait-Free</a>
+            </div>
+            <div class="nav-section">
+                <a href="cuda.html">5. CUDA / GPU</a>
+                <a href="cuda.html#gpu-architecture" class="sub">GPU Architecture</a>
+                <a href="cuda.html#kernel-syntax" class="sub">Kernel Syntax</a>
+                <a href="cuda.html#memory-hierarchy" class="sub">Memory Hierarchy</a>
+                <a href="cuda.html#synchronization" class="sub">Synchronization</a>
+                <a href="cuda.html#atomics" class="sub">Atomic Operations</a>
+                <a href="cuda.html#matrix-multiply" class="sub">Matrix Multiplication</a>
+                <a href="cuda.html#streams" class="sub">CUDA Streams</a>
+            </div>
+            <div class="nav-section">
+                <a href="mpi.html" class="active">6. MPI</a>
+                <a href="mpi.html#spmd" class="sub">SPMD Model</a>
+                <a href="mpi.html#point-to-point" class="sub">Point-to-Point</a>
+                <a href="mpi.html#deadlock" class="sub">Deadlock</a>
+                <a href="mpi.html#collectives" class="sub">Collectives</a>
+                <a href="mpi.html#derived-types" class="sub">Derived Types</a>
+                <a href="mpi.html#cartesian" class="sub">Cartesian Topologies</a>
+                <a href="mpi.html#algorithms" class="sub">Parallel Algorithms</a>
+            </div>
+            <div class="nav-section">
+                <a href="parallel-algorithms.html">7. Parallel Algorithms</a>
+                <a href="parallel-algorithms.html#pram" class="sub">PRAM Model</a>
+                <a href="parallel-algorithms.html#prefix-sum" class="sub">Prefix Sum</a>
+                <a href="parallel-algorithms.html#radix-sort" class="sub">Radix Sort</a>
+                <a href="parallel-algorithms.html#bfs" class="sub">Parallel BFS</a>
+                <a href="parallel-algorithms.html#dfs" class="sub">Parallel DFS</a>
+                <a href="parallel-algorithms.html#kruskal" class="sub">Kruskal's MST</a>
+            </div>
+        </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <button class="hamburger" id="hamburger">&#9776;</button>
+    <main class="content">
+        <div class="content__inner">
+            <div class="page-header">
+                <h1>MPI</h1>
+                <p class="subtitle">Message Passing Interface for distributed-memory parallel computing</p>
+            </div>
+
+            <div class="quick-ref">
+                <div class="quick-ref-item"><span class="quick-ref-label">Compile</span><code>mpicc -o name file.c</code></div>
+                <div class="quick-ref-item"><span class="quick-ref-label">Run</span><code>mpirun -np 4 ./name</code></div>
+                <div class="quick-ref-item"><span class="quick-ref-label">Header</span><code>#include &lt;mpi.h&gt;</code></div>
+            </div>
+
+            <section id="spmd">
+                <h2 id="spmd">SPMD Model</h2>
+                <p><strong>Single Program, Multiple Data</strong>: all processes run the same executable but operate on different data and take different code paths based on their rank. Every MPI process has a unique rank (0 to size-1) within a communicator.</p>
+                <div class="snippet"><pre><code class="language-c">MPI_Init(&amp;argc, &amp;argv);          // initialize MPI (must be first)
+MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);  // my rank: 0..size-1
+MPI_Comm_size(MPI_COMM_WORLD, &amp;size);  // total processes
+// ... work ...
+MPI_Finalize();                         // clean up (must be last)</code></pre></div>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">hello.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(int argc, char** argv) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int world_rank, world_size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;world_rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;world_size);
+
+    printf(&quot;Hello world from process %d out of %d\n&quot;, world_rank, world_size);
+
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+
+                <h3>Communicator, Context &amp; Groups</h3>
+                <ul>
+                    <li><strong>Communicator:</strong> a group of processes sharing a communication context. <code>MPI_COMM_WORLD</code> is predefined and includes all processes. Custom communicators can be created with <code>MPI_Comm_split</code> or <code>MPI_Comm_create</code>.</li>
+                    <li><strong>Context:</strong> part of the communicator; messages in different contexts cannot interfere. Used to isolate library communication from user communication, preventing accidental message interception.</li>
+                    <li><strong>Groups:</strong> an ordered collection of processes; a communicator is built on top of a group. You can build process hierarchies and subsets using <code>MPI_Group_incl</code> / <code>MPI_Group_excl</code>.</li>
+                </ul>
+                <div class="snippet"><pre><code class="language-c">// Split COMM_WORLD into groups by color (e.g., row in a 2D grid):
+MPI_Comm row_comm;
+MPI_Comm_split(MPI_COMM_WORLD, my_row, my_col, &amp;row_comm);
+// Processes with the same my_row value form one communicator
+// my_col is used as the rank key within the new communicator
+MPI_Comm_free(&amp;row_comm);  // free when done</code></pre></div>
+            </section>
+
+            <section id="point-to-point">
+                <h2 id="point-to-point">Point-to-Point Communication</h2>
+
+                <h3>Blocking Send &amp; Receive</h3>
+                <div class="snippet"><pre><code class="language-c">// MPI_Send: blocks until message is safely buffered or received
+MPI_Send(
+    void *buf,          // data to send
+    int count,          // number of elements
+    MPI_Datatype type,  // e.g., MPI_INT, MPI_DOUBLE
+    int dest,           // destination rank
+    int tag,            // message tag (must match recv)
+    MPI_Comm comm       // communicator
+);
+
+// MPI_Recv: blocks until message is received
+MPI_Recv(
+    void *buf,          // buffer to receive into
+    int count,          // max elements to receive
+    MPI_Datatype type,
+    int source,         // sender rank (or MPI_ANY_SOURCE)
+    int tag,            // tag (or MPI_ANY_TAG)
+    MPI_Comm comm,
+    MPI_Status *status  // info about received message (or MPI_STATUS_IGNORE)
+);
+
+// Inspect received message:
+int count;
+MPI_Get_count(&amp;status, MPI_INT, &amp;count);  // how many ints actually received
+status.MPI_SOURCE;  // who sent it
+status.MPI_TAG;     // what tag</code></pre></div>
+
+                <h3>Non-Blocking &amp; Combined</h3>
+                <div class="snippet"><pre><code class="language-c">// Non-blocking: return immediately, operation runs in background
+MPI_Request req;
+MPI_Isend(buf, count, type, dest, tag, comm, &amp;req);
+MPI_Irecv(buf, count, type, src,  tag, comm, &amp;req);
+
+// Wait for ONE request to complete:
+MPI_Wait(&amp;req, MPI_STATUS_IGNORE);
+
+// Wait for ALL requests:
+MPI_Request reqs[2];
+MPI_Isend(..., &amp;reqs[0]);
+MPI_Irecv(..., &amp;reqs[1]);
+MPI_Waitall(2, reqs, MPI_STATUSES_IGNORE);
+
+// Simultaneous send+recv (avoids deadlock, useful for ring/exchanges):
+MPI_Sendrecv(
+    sendbuf, sendcount, sendtype, dest, sendtag,
+    recvbuf, recvcount, recvtype, src,  recvtag,
+    comm, &amp;status);</code></pre></div>
+
+                <h3>Send Semantics</h3>
+                <p><strong>Semantics of MPI_Send (blocking)</strong>:</p>
+                <ul>
+                    <li><strong>Under buffering:</strong> returns once message is copied into system buffer &mdash; sender can proceed without receiver being ready.</li>
+                    <li><strong>Under no buffering (rendezvous):</strong> acts as synchronous send &mdash; blocks until receiver posts a matching Recv.</li>
+                    <li><strong>Completion:</strong> complete when payload is copied <em>out</em> of the sender&rsquo;s address space.</li>
+                </ul>
+                <p><strong>Semantics of MPI_Recv (blocking)</strong>:</p>
+                <ul>
+                    <li>Always blocks (with or without buffering) until payload is in the receiver&rsquo;s address space.</li>
+                    <li><code>MPI_ANY_SOURCE</code>: matches any sender non-deterministically &mdash; source of non-determinism and potential deadlock.</li>
+                </ul>
+
+                <h4>Types of Send Calls</h4>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Call</th><th>Behavior</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>MPI_Send</code></td><td>Standard blocking (buffer-dependent); may block until Recv is posted if no system buffer</td></tr>
+                            <tr><td><code>MPI_Bsend</code></td><td>User-supplied buffer (<code>MPI_Buffer_attach</code>); returns after buffering regardless of receiver</td></tr>
+                            <tr><td><code>MPI_Ssend</code></td><td>Synchronous: completes only when matching Recv is posted (never uses system buffer)</td></tr>
+                            <tr><td><code>MPI_Rsend</code></td><td>Ready send: ASSUMES Recv is already posted; undefined behavior if it is not</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4>Message Matching Rules</h4>
+                <ul>
+                    <li>Two sends from the same process to the same destination with the same tag match in order (FIFO per pair).</li>
+                    <li>Two recvs from the same source with the same tag match in order.</li>
+                    <li><strong>Fairness is NOT guaranteed:</strong> a send/recv may starve if matching ops are satisfied by others.</li>
+                    <li><code>MPI_ANY_SOURCE</code> + <code>MPI_ANY_TAG</code>: wildcard matching &mdash; any pending message satisfies the recv.</li>
+                </ul>
+
+                <h3>MPI Datatypes</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>MPI Type</th><th>C Type</th><th>MPI Type</th><th>C Type</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>MPI_INT</code></td><td><code>int</code></td><td><code>MPI_FLOAT</code></td><td><code>float</code></td></tr>
+                            <tr><td><code>MPI_LONG</code></td><td><code>long</code></td><td><code>MPI_DOUBLE</code></td><td><code>double</code></td></tr>
+                            <tr><td><code>MPI_CHAR</code></td><td><code>char</code></td><td><code>MPI_BYTE</code></td><td>raw byte</td></tr>
+                            <tr><td><code>MPI_LONG_LONG</code></td><td><code>long long</code></td><td><code>MPI_FLOAT_INT</code></td><td><code>{float, int}</code> pair</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="deadlock">
+                <h2 id="deadlock">Deadlock in MPI</h2>
+                <div class="diagram">Scenario 1: ALL Send first (circular wait → DEADLOCK)
+
+  Rank 0: Send→1 [BLOCKED]    Rank 1: Send→2 [BLOCKED]
+  Rank 2: Send→3 [BLOCKED]    Rank 3: Send→0 [BLOCKED]
+  Everyone waiting for a Recv that nobody posts.
+
+Scenario 2: Even/Odd ordering (SAFE)
+
+  Even ranks: Send first, then Recv
+  Odd ranks:  Recv first, then Send
+  → While even sends, odd is ready to receive — no circular wait.
+
+Scenario 3: Non-blocking (ALWAYS SAFE)
+
+  All: Isend + Irecv, then Waitall
+  → No one blocks — both sides progress independently.
+
+Scenario 4: MPI_Sendrecv (SAFE, simple)
+
+  MPI handles the ordering internally.</div>
+
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p4_ring.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P4: Ring Communication — Blocking and Non-Blocking Variants
+ *
+ * Each process sends its rank to its right neighbour:
+ *   send to (rank+1) % P,  receive from (rank-1+P) % P
+ * Then prints the received value.
+ *
+ * Part (i):  Blocking MPI_Send / MPI_Recv
+ *   Deadlock risk: if every process calls Send first, each blocks
+ *   waiting for the other to post a matching Recv — nobody progresses.
+ *   FIX: rank 0 swaps the order (Recv first, Send second).
+ *   This breaks the cycle: rank 0 posts Recv, rank P-1 can then
+ *   complete its Send, freeing it to post its own Recv, and so on.
+ *
+ * Part (ii): Non-blocking MPI_Isend / MPI_Irecv + MPI_Waitall
+ *   Because Isend/Irecv return immediately, call ordering doesn&#x27;t
+ *   matter — we post both the send and receive before any blocking.
+ *
+ * Compile: mpicc -o p4 p4_ring.c
+ * Run:     mpirun -np 4 ./p4
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    int right = (rank + 1) % size;
+    int left  = (rank - 1 + size) % size;
+
+    /* ------------------------------------------------------------------ */
+    /* Part (i): Blocking ring — deadlock-safe ordering                    */
+    /* ------------------------------------------------------------------ */
+    {
+        int send_val = rank;
+        int recv_val = -1;
+
+        if (rank % 2 == 0) {
+            /* Even ranks: Send first, then Recv.
+             * This is safe because odd and even ranks interleave:
+             * while even posts Send, odd is ready with Recv. */
+            MPI_Send(&amp;send_val, 1, MPI_INT, right, 0, MPI_COMM_WORLD);
+            MPI_Recv(&amp;recv_val, 1, MPI_INT, left,  0, MPI_COMM_WORLD,
+                     MPI_STATUS_IGNORE);
+        } else {
+            /* Odd ranks: Recv first, then Send — mirror of even. */
+            MPI_Recv(&amp;recv_val, 1, MPI_INT, left,  0, MPI_COMM_WORLD,
+                     MPI_STATUS_IGNORE);
+            MPI_Send(&amp;send_val, 1, MPI_INT, right, 0, MPI_COMM_WORLD);
+        }
+
+        printf(&quot;[Blocking]     Rank %d received %d from rank %d\n&quot;,
+               rank, recv_val, left);
+    }
+
+    MPI_Barrier(MPI_COMM_WORLD);
+
+    /* ------------------------------------------------------------------ */
+    /* Part (ii): Non-blocking ring — ordering is irrelevant               */
+    /* ------------------------------------------------------------------ */
+    {
+        int send_val = rank;
+        int recv_val = -1;
+        MPI_Request req[2];
+
+        /* Both Isend and Irecv return immediately.
+         * The MPI runtime can progress both independently, so there is no
+         * risk that posting one before the other causes a circular wait. */
+        MPI_Isend(&amp;send_val, 1, MPI_INT, right, 1, MPI_COMM_WORLD, &amp;req[0]);
+        MPI_Irecv(&amp;recv_val, 1, MPI_INT, left,  1, MPI_COMM_WORLD, &amp;req[1]);
+
+        /* Wait for both to complete before touching the buffers */
+        MPI_Waitall(2, req, MPI_STATUSES_IGNORE);
+
+        printf(&quot;[Non-blocking] Rank %d received %d from rank %d\n&quot;,
+               rank, recv_val, left);
+    }
+
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+            </section>
+
+            <section id="collectives">
+                <h2 id="collectives">Collective Operations</h2>
+                <p><strong>Key rule:</strong> Every process in the communicator must call the collective. Missing a call from any process will cause a hang.</p>
+
+                <h3>Communication Classification</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Class</th><th>Operations</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>One to All</strong></td><td>Bcast, Scatter, Scatterv</td></tr>
+                            <tr><td><strong>All to One</strong></td><td>Gather, Gatherv, Reduce</td></tr>
+                            <tr><td><strong>All to All</strong></td><td>Allgather(v), Allreduce, Alltoall, Reduce_Scatter</td></tr>
+                            <tr><td><strong>Synchronisation</strong></td><td>Barrier, Scan (prefix reduction), Exscan (exclusive scan)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Broadcast</h3>
+                <div class="diagram">MPI_Bcast (root=0):
+  Before:  P0=[42]  P1=[?]   P2=[?]   P3=[?]
+  After:   P0=[42]  P1=[42]  P2=[42]  P3=[42]</div>
+                <div class="snippet"><pre><code class="language-c">MPI_Bcast(
+    void *buf,          // data buffer (root: send; others: receive)
+    int count,          // number of elements
+    MPI_Datatype type,
+    int root,           // rank that sends the data
+    MPI_Comm comm
+);
+
+// Non-blocking:
+MPI_Request req;
+MPI_Ibcast(buf, count, type, root, comm, &amp;req);
+// ... do other work ...
+MPI_Wait(&amp;req, MPI_STATUS_IGNORE);</code></pre></div>
+                <p><strong>Notes:</strong> Blocking call; <code>root</code> and <code>comm</code> must match across ALL participating processes. Implementation uses <strong>recursive doubling</strong>: O(log N) rounds rather than O(N), halving latency relative to a linear chain. Nonblocking variant <code>MPI_Ibcast</code> must be followed by <code>MPI_Wait</code> or <code>MPI_Test</code> before the buffer is used.</p>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p2_broadcast.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P2: Broadcast and Non-Blocking Variant
+ *
+ * Part (i):  Process 0 reads N, broadcasts with MPI_Bcast, everyone prints N^2.
+ * Part (ii): Same but with MPI_Ibcast — lets you do useful work while broadcast
+ *            is in flight, then MPI_Wait before using N.
+ *
+ * Compile: mpicc -o p2 p2_broadcast.c
+ * Run:     echo &quot;7&quot; | mpirun -np 4 ./p2
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    /* ------------------------------------------------------------------ */
+    /* Part (i): Blocking broadcast                                         */
+    /* ------------------------------------------------------------------ */
+    int N = 0;
+    if (rank == 0) {
+        printf(&quot;Enter N: &quot;);
+        fflush(stdout);
+        scanf(&quot;%d&quot;, &amp;N);
+    }
+
+    /* MPI_Bcast sends N from rank 0 to every other process.
+     * All processes call it — it is a collective: everyone must participate. */
+    MPI_Bcast(&amp;N, 1, MPI_INT, 0, MPI_COMM_WORLD);
+
+    printf(&quot;Rank %d: N^2 = %d\n&quot;, rank, N * N);
+    MPI_Barrier(MPI_COMM_WORLD); /* keep output clean */
+
+    /* ------------------------------------------------------------------ */
+    /* Part (ii): Non-blocking broadcast with MPI_Ibcast                   */
+    /* ------------------------------------------------------------------ */
+    int N2 = N; /* reuse the value we already have */
+    MPI_Request req;
+
+    /*
+     * MPI_Ibcast initiates the broadcast but returns immediately.
+     * The broadcast may still be in progress — we must NOT read N2
+     * until after MPI_Wait completes.
+     */
+    MPI_Ibcast(&amp;N2, 1, MPI_INT, 0, MPI_COMM_WORLD, &amp;req);
+
+    /* Trivial local work that does NOT depend on N2.
+     * In a real program this would be something expensive (e.g., local I/O,
+     * preliminary computation), effectively hiding communication latency. */
+    int local_work = rank * rank;  /* does not touch N2 */
+
+    /* Now we need N2 — wait for the broadcast to finish before using it */
+    MPI_Wait(&amp;req, MPI_STATUS_IGNORE);
+
+    printf(&quot;Rank %d (non-blocking): N2^2 = %d  (local_work=%d)\n&quot;,
+           rank, N2 * N2, local_work);
+
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+
+                <h3>Scatter &amp; Gather</h3>
+                <div class="diagram">MPI_Scatter (root=0, N=20, P=4, chunk=5):
+  Before: P0=[1,2,3,...,20]
+  After:  P0=[1-5]  P1=[6-10]  P2=[11-15]  P3=[16-20]
+
+MPI_Gather (root=0):
+  Before: P0=[A]  P1=[B]  P2=[C]  P3=[D]
+  After:  P0=[A,B,C,D] (concatenated)</div>
+                <div class="snippet"><pre><code class="language-c">MPI_Scatter(sendbuf, sendcount, sendtype,
+           recvbuf, recvcount, recvtype,
+           root, comm);
+// sendbuf only used by root; N must be divisible by P
+
+MPI_Gather(sendbuf, sendcount, sendtype,
+           recvbuf, recvcount, recvtype,
+           root, comm);
+// recvbuf only meaningful on root
+
+// Variable-size gather (each process may send different amount):
+MPI_Gatherv(sendbuf, sendcount, sendtype,
+            recvbuf, recvcounts, displs, recvtype,
+            root, comm);
+// recvcounts[i] = elements from rank i; displs[i] = offset in recvbuf
+
+// All processes receive the gathered result (= Gather + Bcast in one call):
+MPI_Allgather(sendbuf, sendcount, sendtype,
+              recvbuf, recvcount, recvtype, comm);
+// No root argument; every process ends up with the full gathered array</code></pre></div>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p3_scatter_gather.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P3: Scatter-Compute-Gather — Parallel Array Squaring
+ *
+ * Process 0 holds A[N] = {1, 2, ..., N}.  N must be divisible by P.
+ * Steps:
+ *   1. MPI_Scatter sends equal chunks to all processes.
+ *   2. Each process squares every element in its chunk in-place.
+ *   3. MPI_Gather collects results into B[N] on process 0.
+ *   4. Process 0 prints the first 10 elements.
+ *
+ * Compile: mpicc -o p3 p3_scatter_gather.c
+ * Run:     mpirun -np 4 ./p3
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+#define N 20  /* must be divisible by number of processes */
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    if (N % size != 0) {
+        if (rank == 0)
+            fprintf(stderr, &quot;N=%d must be divisible by P=%d\n&quot;, N, size);
+        MPI_Finalize();
+        return 1;
+    }
+
+    int local_n = N / size;
+
+    /* Only rank 0 needs the full arrays A and B */
+    int *A = NULL, *B = NULL;
+    if (rank == 0) {
+        A = (int *)malloc(N * sizeof(int));
+        B = (int *)malloc(N * sizeof(int));
+        for (int i = 0; i &lt; N; i++)
+            A[i] = i + 1;   /* A = [1, 2, 3, ..., N] */
+    }
+
+    /* Step 1: Scatter — each process receives local_n integers from A */
+    int *local = (int *)malloc(local_n * sizeof(int));
+    MPI_Scatter(A,       /* send buffer (only used by root) */
+                local_n, /* send count per process */
+                MPI_INT,
+                local,   /* receive buffer */
+                local_n, /* receive count */
+                MPI_INT,
+                0,       /* root */
+                MPI_COMM_WORLD);
+
+    /* Step 2: Square every element in-place */
+    for (int i = 0; i &lt; local_n; i++)
+        local[i] = local[i] * local[i];
+
+    /* Step 3: Gather results back into B on rank 0 */
+    MPI_Gather(local,   /* send buffer */
+               local_n, /* send count */
+               MPI_INT,
+               B,       /* recv buffer (only used by root) */
+               local_n, /* recv count per process */
+               MPI_INT,
+               0,       /* root */
+               MPI_COMM_WORLD);
+
+    /* Step 4: Print first 10 elements */
+    if (rank == 0) {
+        printf(&quot;First 10 elements of B (should be 1,4,9,...,100):\n&quot;);
+        for (int i = 0; i &lt; 10 &amp;&amp; i &lt; N; i++)
+            printf(&quot;B[%d] = %d\n&quot;, i, B[i]);
+        free(A);
+        free(B);
+    }
+
+    free(local);
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+
+                <h3>Reduce &amp; Allreduce</h3>
+                <div class="diagram">MPI_Reduce (root=0, op=SUM):
+  P0 has 1, P1 has 2, P2 has 3, P3 has 4
+  Result: P0 gets 10 (others don't see result)
+
+MPI_Allreduce (op=SUM):
+  Same input — ALL processes get 10
+
+Binary tree reduction: O(log N) rounds (not O(N)).
+  Round 1: P1→P0, P3→P2    (pairs exchange, one accumulates)
+  Round 2: P2→P0            (P0 now has global result)</div>
+                <div class="snippet"><pre><code class="language-c">MPI_Reduce(sendbuf, recvbuf, count, type, op, root, comm);
+MPI_Allreduce(sendbuf, recvbuf, count, type, op, comm);
+
+// Full signature example (sum of local doubles to rank 0):
+MPI_Reduce(&amp;local_val, &amp;result, 1, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
+
+// Prefix (inclusive) scan — rank r gets op(val[0]..val[r]):
+MPI_Scan(&amp;local_val, &amp;prefix, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
+
+// Exclusive scan — rank r gets op(val[0]..val[r-1]); rank 0 gets identity:
+MPI_Exscan(&amp;local_val, &amp;prefix, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD);
+
+// Built-in reduction ops:
+// MPI_SUM, MPI_PROD, MPI_MAX, MPI_MIN
+// MPI_LAND, MPI_LOR, MPI_BAND, MPI_BOR, MPI_BXOR
+// MPI_MAXLOC, MPI_MINLOC  (work with pair types like MPI_FLOAT_INT)
+
+// In-place (same buffer for send and recv):
+MPI_Allreduce(MPI_IN_PLACE, buf, count, type, op, comm);</code></pre></div>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p1_dot_product.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P1: Parallel Dot Product using MPI_Reduce
+ *
+ * Each process i holds local segments x_local[] and y_local[] of length local_n.
+ * Steps:
+ *   1. Compute partial dot product locally.
+ *   2. Use MPI_Reduce (MPI_SUM) to accumulate on rank 0.
+ *   3. Rank 0 prints the result.
+ *
+ * Compile: mpicc -o p1 p1_dot_product.c
+ * Run:     mpirun -np 4 ./p1
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    /* Each process owns local_n elements.
+     * In a real application these would be scattered from process 0.
+     * Here we initialise them synthetically so the example is self-contained. */
+    int local_n = 4;
+    double *x_local = (double *)malloc(local_n * sizeof(double));
+    double *y_local = (double *)malloc(local_n * sizeof(double));
+
+    /* x = [1, 2, 3, ..., P*local_n], y = [1, 1, ..., 1]
+     * So global dot product = 1+2+...+(P*local_n) = P*local_n*(P*local_n+1)/2 */
+    for (int i = 0; i &lt; local_n; i++) {
+        x_local[i] = (double)(rank * local_n + i + 1);
+        y_local[i] = 1.0;
+    }
+
+    /* Step 1: compute local partial dot product */
+    double partial = 0.0;
+    for (int i = 0; i &lt; local_n; i++)
+        partial += x_local[i] * y_local[i];
+
+    /* Step 2: reduce all partials to rank 0 with MPI_SUM */
+    double global_dot = 0.0;
+    MPI_Reduce(&amp;partial,     /* send buffer (local partial) */
+               &amp;global_dot,  /* recv buffer (only meaningful on root) */
+               1,            /* count */
+               MPI_DOUBLE,
+               MPI_SUM,      /* reduction operation */
+               0,            /* root rank */
+               MPI_COMM_WORLD);
+
+    /* Step 3: rank 0 prints the result */
+    if (rank == 0) {
+        int N = size * local_n;
+        double expected = (double)N * (N + 1) / 2.0;
+        printf(&quot;Global dot product = %.1f  (expected %.1f)\n&quot;, global_dot, expected);
+    }
+
+    free(x_local);
+    free(y_local);
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+
+                <h3>Alltoall</h3>
+                <div class="diagram">MPI_Alltoall (P=4, each sends 1 int to each):
+  P0 sends: [0 to P0, 1 to P1, 2 to P2, 3 to P3]
+  P1 sends: [10, 11, 12, 13]
+  After: P0 recv = [0, 10, 20, 30]  (element 0 from each process)
+
+  Conceptually: a matrix transpose of the P×P send matrix.
+  Naive: O(P²) messages, O(P) rounds.
+  Bruck algorithm: at step k exchange with partner at distance 2^k,
+    O(log P) steps total — much better for large P.</div>
+                <div class="snippet"><pre><code class="language-c">MPI_Alltoall(sendbuf, sendcount, sendtype,
+            recvbuf, recvcount, recvtype, comm);
+// Each process sends sendcount elements to EVERY other process
+// Each process receives recvcount elements FROM every other process
+// sendbuf[i*sendcount .. (i+1)*sendcount) goes to rank i</code></pre></div>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p8_alltoall.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P8: All-to-All Exchange
+ *
+ * Each process r has send_buf[P] where send_buf[j] = r*100 + j.
+ * After MPI_Alltoall, recv_buf[i] on process r = the value that
+ * process i intended for process r = i*100 + r.
+ *
+ * Manual table for P=4, process r=2:
+ *   Source i | send_buf[2] on rank i | recv_buf[i] on rank 2
+ *   ---------+----------------------+----------------------
+ *      0     |  0*100 + 2 = 2       |  2
+ *      1     |  1*100 + 2 = 102     |  102
+ *      2     |  2*100 + 2 = 202     |  202
+ *      3     |  3*100 + 2 = 302     |  302
+ *
+ * Time complexity:
+ *   Naive: O(P^2) messages, O(P) rounds, each process sends P-1 msgs.
+ *   Bruck algorithm: O(P log P / B) — uses ⌈log2 P⌉ rounds and
+ *   rotating/shift-based communication, suitable for small message sizes.
+ *
+ * Compile: mpicc -o p8 p8_alltoall.c
+ * Run:     mpirun -np 4 ./p8
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    int *send_buf = (int *)malloc(size * sizeof(int));
+    int *recv_buf = (int *)malloc(size * sizeof(int));
+
+    /* Fill send buffer: send_buf[j] = rank*100 + j */
+    for (int j = 0; j &lt; size; j++)
+        send_buf[j] = rank * 100 + j;
+
+    /*
+     * MPI_Alltoall(sendbuf, sendcount, sendtype,
+     *              recvbuf, recvcount, recvtype, comm)
+     *
+     * Each process sends sendcount elements starting at sendbuf[i*sendcount]
+     * to process i, and receives recvcount elements from process i into
+     * recvbuf[i*recvcount].  Here sendcount = recvcount = 1.
+     */
+    MPI_Alltoall(send_buf, 1, MPI_INT,
+                 recv_buf, 1, MPI_INT,
+                 MPI_COMM_WORLD);
+
+    /* Print recv_buf on every process; focus is rank 2 */
+    for (int r = 0; r &lt; size; r++) {
+        if (rank == r) {
+            printf(&quot;recv_buf on rank %d:&quot;, rank);
+            for (int i = 0; i &lt; size; i++)
+                printf(&quot;  [%d]=%d&quot;, i, recv_buf[i]);
+            printf(&quot;\n&quot;);
+        }
+        MPI_Barrier(MPI_COMM_WORLD);
+    }
+
+    free(send_buf);
+    free(recv_buf);
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+
+                <h3>Scan (Prefix Sum)</h3>
+                <div class="snippet"><pre><code class="language-c">MPI_Scan(sendbuf, recvbuf, count, type, op, comm);
+// Inclusive: rank r gets op(val[0], val[1], ..., val[r])
+
+MPI_Exscan(sendbuf, recvbuf, count, type, op, comm);
+// Exclusive: rank r gets op(val[0], ..., val[r-1]); rank 0 gets identity</code></pre></div>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p5_prefix_sum.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P5: Prefix Sum using MPI_Scan
+ *
+ * Each process r holds val = r + 1  (so values are 1, 2, ..., P).
+ * MPI_Scan computes the INCLUSIVE prefix sum:
+ *   process r gets sum_{i=0}^{r} val_i = 1+2+...+(r+1) = (r+1)(r+2)/2
+ *
+ * Manual verification for P=4:
+ *   Rank 0: val=1, prefix = 1
+ *   Rank 1: val=2, prefix = 1+2 = 3
+ *   Rank 2: val=3, prefix = 1+2+3 = 6
+ *   Rank 3: val=4, prefix = 1+2+3+4 = 10
+ *
+ * Compile: mpicc -o p5 p5_prefix_sum.c
+ * Run:     mpirun -np 4 ./p5
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    int val = rank + 1;
+    int prefix = 0;
+
+    /* MPI_Scan(sendbuf, recvbuf, count, datatype, op, comm)
+     *
+     * It is like MPI_Reduce but instead of collecting on one root it
+     * gives each process the partial reduction from rank 0 through
+     * its own rank — i.e., an inclusive prefix operation.
+     */
+    MPI_Scan(&amp;val, &amp;prefix, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
+
+    /* Each process prints in order (barrier keeps output readable) */
+    for (int r = 0; r &lt; size; r++) {
+        if (rank == r)
+            printf(&quot;Rank %d: val=%d, prefix_sum=%d  (expected %d)\n&quot;,
+                   rank, val, prefix, (rank + 1) * (rank + 2) / 2);
+        MPI_Barrier(MPI_COMM_WORLD);
+    }
+
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+
+                <h3>Gatherv (Variable-Length Gather)</h3>
+                <div class="snippet"><pre><code class="language-c">MPI_Gatherv(sendbuf, sendcount, sendtype,
+           recvbuf, recvcounts, displs, recvtype,
+           root, comm);
+// recvcounts[i] = how many elements root receives from rank i
+// displs[i]     = offset in recvbuf where rank i&#x27;s data starts
+
+// Typical computation of recvcounts and displs:
+int recvcounts[P], displs[P];
+int total = 0;
+for (int r = 0; r &lt; P; r++) {
+    recvcounts[r] = /* elements from rank r */;
+    displs[r] = total;
+    total += recvcounts[r];
+}</code></pre></div>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p10_gatherv.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P10: Variable-Length Gather with MPI_Gatherv
+ *
+ * Process r holds an array of (r+1) integers, all equal to r.
+ *   rank 0: {0}
+ *   rank 1: {1, 1}
+ *   rank 2: {2, 2, 2}
+ *   rank 3: {3, 3, 3, 3}
+ *
+ * We gather all data to process 0 in rank order.
+ *
+ * MPI_Gather CANNOT be used because each process sends a different
+ * number of elements — MPI_Gather requires equal-size contributions.
+ * MPI_Gatherv adds recvcounts[] (how many from each rank) and
+ * displs[] (where in recvbuf each rank&#x27;s data starts).
+ *
+ * For P=4:
+ *   recvcounts = {1, 2, 3, 4}  (rank r sends r+1 elements)
+ *   displs     = {0, 1, 3, 6}  (cumulative sum of recvcounts)
+ *
+ * Expected output for P=4: 0  1 1  2 2 2  3 3 3 3
+ *
+ * Compile: mpicc -o p10 p10_gatherv.c
+ * Run:     mpirun -np 4 ./p10
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    /* Each process r allocates and fills its local array */
+    int local_count = rank + 1;
+    int *local_data = (int *)malloc(local_count * sizeof(int));
+    for (int i = 0; i &lt; local_count; i++)
+        local_data[i] = rank;
+
+    /* Only rank 0 needs recvcounts, displs, and the full recv buffer */
+    int *recvcounts = NULL;
+    int *displs     = NULL;
+    int *recvbuf    = NULL;
+
+    if (rank == 0) {
+        recvcounts = (int *)malloc(size * sizeof(int));
+        displs     = (int *)malloc(size * sizeof(int));
+
+        /* Step (i): compute recvcounts and displs */
+        int total = 0;
+        for (int r = 0; r &lt; size; r++) {
+            recvcounts[r] = r + 1;        /* rank r sends r+1 elements */
+            displs[r]     = total;
+            total        += recvcounts[r];
+        }
+
+        recvbuf = (int *)malloc(total * sizeof(int));
+
+        /* Print for verification */
+        printf(&quot;recvcounts: &quot;);
+        for (int r = 0; r &lt; size; r++) printf(&quot;%d &quot;, recvcounts[r]);
+        printf(&quot;\ndispls:     &quot;);
+        for (int r = 0; r &lt; size; r++) printf(&quot;%d &quot;, displs[r]);
+        printf(&quot;\n&quot;);
+    }
+
+    /* Step (ii): gather using MPI_Gatherv */
+    MPI_Gatherv(local_data,  /* sendbuf */
+                local_count, /* sendcount */
+                MPI_INT,
+                recvbuf,     /* recvbuf (root only) */
+                recvcounts,  /* how many elements to expect from each rank */
+                displs,      /* starting offset in recvbuf for each rank */
+                MPI_INT,
+                0,           /* root */
+                MPI_COMM_WORLD);
+
+    /* Step (iii): process 0 prints the concatenated array */
+    if (rank == 0) {
+        int total = 0;
+        for (int r = 0; r &lt; size; r++) total += recvcounts[r];
+
+        printf(&quot;Gathered array: &quot;);
+        for (int i = 0; i &lt; total; i++)
+            printf(&quot;%d &quot;, recvbuf[i]);
+        printf(&quot;\n&quot;);
+
+        free(recvcounts);
+        free(displs);
+        free(recvbuf);
+    }
+
+    free(local_data);
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+
+                <h3>Global Max with Location (MPI_MAXLOC)</h3>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p9_global_max.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P9: Global Maximum and Its Location using MPI_Allreduce + MPI_MAXLOC
+ *
+ * Each process holds a local float array.  We want every process to know
+ * BOTH the global maximum value and which rank holds it.
+ *
+ * MPI_MAXLOC works on pairs {value, rank}.  Among all pairs it finds the
+ * one with the largest value, breaking ties by choosing the smallest rank.
+ *
+ * WHY MPI_Allreduce vs MPI_Reduce + MPI_Bcast?
+ *   MPI_Reduce delivers the result only to the root (rank 0), which then
+ *   needs to broadcast it with MPI_Bcast — two collective calls.
+ *   MPI_Allreduce delivers the result to ALL processes in one call,
+ *   saving the extra broadcast and typically running faster.
+ *
+ * The special type MPI_FLOAT_INT is a built-in pair type {float, int}
+ * designed exactly for use with MPI_MAXLOC / MPI_MINLOC.
+ *
+ * Compile: mpicc -o p9 p9_global_max.c
+ * Run:     mpirun -np 4 ./p9
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+#define LOCAL_N 5
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    /* Synthetic local data: rank r has values [r, r+0.5, r+1, ...] */
+    float local_data[LOCAL_N];
+    for (int i = 0; i &lt; LOCAL_N; i++)
+        local_data[i] = (float)(rank * 10 + i);  /* rank 3 will have the max */
+
+    /* Find local maximum and its (global) location */
+    struct { float val; int rank; } local_max, global_max;
+    local_max.val  = local_data[0];
+    local_max.rank = rank;
+    for (int i = 1; i &lt; LOCAL_N; i++)
+        if (local_data[i] &gt; local_max.val)
+            local_max.val = local_data[i];
+
+    /*
+     * MPI_Allreduce with MPI_MAXLOC on MPI_FLOAT_INT pairs:
+     *   Each process contributes its {local_max_value, owning_rank} pair.
+     *   The global result is the pair with the largest float value.
+     */
+    MPI_Allreduce(&amp;local_max, &amp;global_max, 1, MPI_FLOAT_INT, MPI_MAXLOC,
+                  MPI_COMM_WORLD);
+
+    /* ALL processes now know the answer without a separate broadcast */
+    printf(&quot;Rank %d: global_max = %.1f, held by rank %d\n&quot;,
+           rank, global_max.val, global_max.rank);
+
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+            </section>
+
+            <section id="derived-types">
+                <h2 id="derived-types">Derived Datatypes</h2>
+
+                <h3>Struct Type</h3>
+                <div class="snippet"><pre><code class="language-c">// To send an array of structs in one call:
+int          blocklengths[3] = {{1, 1, 1}};
+MPI_Datatype types[3]        = {{MPI_INT, MPI_FLOAT, MPI_INT}};
+MPI_Aint     displacements[3];
+
+Student dummy;  // use a real instance to measure addresses
+MPI_Aint base, addr_id, addr_gpa, addr_year;
+MPI_Get_address(&amp;dummy,            &amp;base);
+MPI_Get_address(&amp;dummy.student_id, &amp;addr_id);
+MPI_Get_address(&amp;dummy.gpa,        &amp;addr_gpa);
+MPI_Get_address(&amp;dummy.year,       &amp;addr_year);
+displacements[0] = addr_id  - base;
+displacements[1] = addr_gpa - base;
+displacements[2] = addr_year - base;
+
+MPI_Datatype student_type;
+MPI_Type_create_struct(3, blocklengths, displacements, types, &amp;student_type);
+MPI_Type_commit(&amp;student_type);   // MUST commit before use
+// ... use student_type ...
+MPI_Type_free(&amp;student_type);     // free when done</code></pre></div>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p6_struct_type.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P6: Sending a Struct with MPI_Type_create_struct
+ *
+ * We want to send an array of Student records in ONE MPI_Send call.
+ * Without a derived type we&#x27;d have to manually pack each field — error-prone
+ * and inefficient.  MPI_Type_create_struct lets MPI know the exact memory
+ * layout so it can marshal the struct transparently.
+ *
+ * WHY MPI_Get_address instead of offsetof?
+ *   offsetof() gives the field offset relative to the struct START.
+ *   MPI_Type_create_struct requires ABSOLUTE byte addresses of each field
+ *   so it can compute displacements relative to the base address of the
+ *   whole array.  Using raw offsetof() works only if the struct is at
+ *   address 0 — that is never guaranteed.
+ *
+ * Compile: mpicc -o p6 p6_struct_type.c
+ * Run:     mpirun -np 2 ./p6
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+#define K 5  /* number of Student records */
+
+typedef struct {
+    int   student_id;
+    float gpa;
+    int   year;
+} Student;
+
+static MPI_Datatype build_student_type(void) {
+    /* Describe the three fields of Student */
+    int          blocklengths[3] = {1, 1, 1};
+    MPI_Datatype types[3]        = {MPI_INT, MPI_FLOAT, MPI_INT};
+    MPI_Aint     displacements[3];
+
+    /* Use a dummy instance to measure field addresses */
+    Student dummy;
+    MPI_Aint base_addr, id_addr, gpa_addr, year_addr;
+    MPI_Get_address(&amp;dummy,            &amp;base_addr);
+    MPI_Get_address(&amp;dummy.student_id, &amp;id_addr);
+    MPI_Get_address(&amp;dummy.gpa,        &amp;gpa_addr);
+    MPI_Get_address(&amp;dummy.year,       &amp;year_addr);
+
+    displacements[0] = id_addr   - base_addr;   /* typically 0 */
+    displacements[1] = gpa_addr  - base_addr;   /* accounts for alignment padding */
+    displacements[2] = year_addr - base_addr;
+
+    MPI_Datatype student_type;
+    MPI_Type_create_struct(3, blocklengths, displacements, types, &amp;student_type);
+    MPI_Type_commit(&amp;student_type);
+    return student_type;
+}
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+
+    MPI_Datatype student_type = build_student_type();
+
+    if (rank == 0) {
+        /* Step (i): Initialise K Student records */
+        Student records[K];
+        for (int i = 0; i &lt; K; i++) {
+            records[i].student_id = 2021000 + i;
+            records[i].gpa        = 6.5f + i * 0.5f;
+            records[i].year       = (i % 4) + 1;
+        }
+
+        /* Step (ii): Send all K records to rank 1 in a SINGLE call */
+        MPI_Send(records, K, student_type, 1, 0, MPI_COMM_WORLD);
+        printf(&quot;Rank 0: sent %d Student records.\n&quot;, K);
+    } else if (rank == 1) {
+        Student records[K];
+        MPI_Recv(records, K, student_type, 0, 0, MPI_COMM_WORLD,
+                 MPI_STATUS_IGNORE);
+
+        printf(&quot;Rank 1: received %d Student records:\n&quot;, K);
+        for (int i = 0; i &lt; K; i++)
+            printf(&quot;  id=%d  gpa=%.1f  year=%d\n&quot;,
+                   records[i].student_id, records[i].gpa, records[i].year);
+    }
+
+    /* Step (iii): Free the derived datatype after use */
+    MPI_Type_free(&amp;student_type);
+
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+
+                <h3>Type Lifecycle</h3>
+                <p>All derived types follow the same lifecycle: <strong>Construct</strong> (e.g., <code>MPI_Type_contiguous</code>) &rarr; <strong>Commit</strong> (<code>MPI_Type_commit</code>) &rarr; <strong>Use</strong> in MPI calls &rarr; <strong>Free</strong> (<code>MPI_Type_free</code>). You must call <code>MPI_Type_commit</code> before passing the type to any MPI send/receive call.</p>
+
+                <h3>MPI_Type_contiguous</h3>
+                <p>Creates a type representing N back-to-back copies of a base type. Useful for sending a fixed-size array as a single &ldquo;element&rdquo;.</p>
+                <div class="snippet"><pre><code class="language-c">MPI_Datatype four_ints;
+MPI_Type_contiguous(4, MPI_INT, &amp;four_ints);
+MPI_Type_commit(&amp;four_ints);
+// Now count=1 means 4 consecutive ints:
+MPI_Send(buf, 1, four_ints, dest, tag, comm);
+MPI_Type_free(&amp;four_ints);</code></pre></div>
+
+                <h3>MPI_Type_indexed</h3>
+                <p>Describes a non-uniform pattern: each block can have a different length and a different displacement from the start. More flexible than <code>MPI_Type_vector</code> when blocks are not evenly spaced.</p>
+                <div class="snippet"><pre><code class="language-c">// 5 blocks at irregular positions:
+int blocklengths[5] = {2, 1, 1, 1, 2};
+int displs[5]       = {0, 4, 6, 8, 10};  // offsets in units of basetype
+MPI_Datatype indexed_t;
+MPI_Type_indexed(5, blocklengths, displs, MPI_INT, &amp;indexed_t);
+MPI_Type_commit(&amp;indexed_t);
+// ... use indexed_t ...
+MPI_Type_free(&amp;indexed_t);</code></pre></div>
+
+                <h3>Vector Type (for Matrix Columns)</h3>
+                <div class="snippet"><pre><code class="language-c">// For a column of a row-major M x M double matrix:
+// Elements are at stride M (one full row apart)
+MPI_Datatype col_type;
+MPI_Type_vector(
+    M,         // count: number of blocks (one per row)
+    1,         // blocklength: 1 element per block
+    M,         // stride: M elements between blocks (= 1 full row)
+    MPI_DOUBLE,
+    &amp;col_type
+);
+MPI_Type_commit(&amp;col_type);
+
+// Send column j: start address = &amp;A[0][j]
+MPI_Send(&amp;A[0][j], 1, col_type, dest, tag, comm);
+
+// Receive into contiguous buffer:
+double col[M];
+MPI_Recv(col, M, MPI_DOUBLE, src, tag, comm, MPI_STATUS_IGNORE);
+
+MPI_Type_free(&amp;col_type);
+
+// MPI_Type_vector vs MPI_Type_create_hvector:
+//   _vector:  stride in units of basetype
+//   _hvector: stride in bytes (needed for non-uniform strides)</code></pre></div>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p7_column_type.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P7: Extracting a Matrix Column with MPI_Type_vector
+ *
+ * Process 0 has double A[6][6] in ROW-MAJOR order, initialised as
+ *   A[i][j] = 6*i + j + 1
+ *
+ * We want to send column 3 (0-indexed) to process 1.
+ * In row-major storage, column j is NOT contiguous — the elements are:
+ *   A[0][3], A[1][3], ..., A[5][3]
+ *   stored at bytes 3*8, 9*8, 15*8, ...  (stride = 6 doubles = 6*8 bytes)
+ *
+ * MPI_Type_vector parameters for column 3:
+ *   count       = 6   (one block per row)
+ *   blocklength = 1   (one element per block — just that one column entry)
+ *   stride      = 6   (jump 6 doubles = one full row to get to the next row)
+ *
+ * Process 1 receives into a contiguous double[6] using MPI_DOUBLE.
+ * Expected values: 4, 10, 16, 22, 28, 34
+ *   (A[i][3] = 6*i + 3 + 1 = 6i+4)
+ *
+ * MPI_Type_create_hvector vs MPI_Type_vector:
+ *   _vector uses stride in units of the base type (doubles here).
+ *   _hvector uses stride in bytes — needed when the base type itself
+ *   is non-contiguous or has unusual alignment.
+ *
+ * Compile: mpicc -o p7 p7_column_type.c
+ * Run:     mpirun -np 2 ./p7
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+
+    double A[6][6];
+    if (rank == 0) {
+        for (int i = 0; i &lt; 6; i++)
+            for (int j = 0; j &lt; 6; j++)
+                A[i][j] = 6.0 * i + j + 1.0;
+    }
+
+    /*
+     * Build the vector type for one column of a 6x6 double matrix.
+     *
+     *  Row-major memory layout (each cell = 1 double):
+     *   col: 0   1   2  [3]  4   5
+     *   row0: 1   2   3   4   5   6
+     *   row1: 7   8   9  10  11  12
+     *   ...
+     *
+     *  Elements we want: A[0][3]=4, A[1][3]=10, ..., A[5][3]=34
+     *  They are 6 elements apart in memory (stride = 6).
+     */
+    MPI_Datatype col_type;
+    MPI_Type_vector(6,        /* count      — number of blocks (rows) */
+                    1,        /* blocklength — 1 element per block */
+                    6,        /* stride      — 6 elements between blocks */
+                    MPI_DOUBLE,
+                    &amp;col_type);
+    MPI_Type_commit(&amp;col_type);
+
+    if (rank == 0) {
+        /* Send column 3: start address is &amp;A[0][3] */
+        MPI_Send(&amp;A[0][3], 1, col_type, 1, 0, MPI_COMM_WORLD);
+    } else if (rank == 1) {
+        /* Receive into a contiguous array with MPI_DOUBLE, count=6 */
+        double col[6];
+        MPI_Recv(col, 6, MPI_DOUBLE, 0, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+
+        printf(&quot;Column 3 received by rank 1:\n&quot;);
+        for (int i = 0; i &lt; 6; i++)
+            printf(&quot;  col[%d] = %.0f  (expected %.0f)\n&quot;,
+                   i, col[i], 6.0 * i + 4.0);
+    }
+
+    MPI_Type_free(&amp;col_type);
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p13_boundary_col.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P13: Boundary Column Exchange in a 2D Cartesian Grid
+ *
+ * Each process owns a local M×M sub-grid.
+ * We exchange the LEFT boundary column with the left neighbour and the
+ * RIGHT boundary column with the right neighbour (horizontal exchange).
+ *
+ * CHALLENGE: A column of a row-major array is NOT contiguous in memory.
+ * We use MPI_Type_vector to describe it:
+ *   count       = M   (one element per row)
+ *   blocklength = 1   (one element per block)
+ *   stride      = M   (jump M doubles = one full row)
+ *
+ * After building the type, MPI_Cart_shift gives us the neighbour ranks.
+ * We then do a two-sided exchange with MPI_Sendrecv.
+ *
+ * Compile: mpicc -o p13 p13_boundary_col.c
+ * Run:     mpirun -np 4 ./p13    (2x2 grid)
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;math.h&gt;
+
+#define M 4  /* local sub-grid is M x M */
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    int q = (int)round(sqrt((double)size));
+    int dims[2] = {q, q}, periods[2] = {1, 1};
+    MPI_Comm cart;
+    MPI_Cart_create(MPI_COMM_WORLD, 2, dims, periods, 1, &amp;cart);
+
+    int coords[2];
+    MPI_Cart_coords(cart, rank, 2, coords);
+
+    /* Allocate and initialise local sub-grid */
+    double *grid = (double *)malloc(M * M * sizeof(double));
+    for (int i = 0; i &lt; M * M; i++)
+        grid[i] = rank * 100.0 + i;
+
+    /* Step (i): build MPI_Type_vector for one column */
+    MPI_Datatype col_type;
+    MPI_Type_vector(M,        /* count: one block per row */
+                    1,        /* blocklength: 1 double */
+                    M,        /* stride: M doubles (= 1 row) */
+                    MPI_DOUBLE,
+                    &amp;col_type);
+    MPI_Type_commit(&amp;col_type);
+
+    /* Step (ii): find left/right neighbours in dimension 1 (columns) */
+    int left_nbr, right_nbr;
+    MPI_Cart_shift(cart, 1, 1, &amp;left_nbr, &amp;right_nbr);
+
+    /* Receive buffers — contiguous arrays of M doubles */
+    double recv_from_left[M], recv_from_right[M];
+
+    /* Exchange right column with right neighbour */
+    MPI_Sendrecv(
+        &amp;grid[0 * M + (M-1)], 1, col_type,     /* send right column */
+        right_nbr, 0,
+        recv_from_right, M, MPI_DOUBLE,          /* recv from right neighbour */
+        right_nbr, 0,
+        cart, MPI_STATUS_IGNORE);
+
+    /* Exchange left column with left neighbour */
+    MPI_Sendrecv(
+        &amp;grid[0 * M + 0], 1, col_type,          /* send left column */
+        left_nbr, 1,
+        recv_from_left, M, MPI_DOUBLE,           /* recv from left neighbour */
+        left_nbr, 1,
+        cart, MPI_STATUS_IGNORE);
+
+    /* Print what we received */
+    printf(&quot;Rank (%d,%d): recv_from_right =&quot;, coords[0], coords[1]);
+    for (int i = 0; i &lt; M; i++) printf(&quot; %.0f&quot;, recv_from_right[i]);
+    printf(&quot;\n&quot;);
+
+    printf(&quot;Rank (%d,%d): recv_from_left  =&quot;, coords[0], coords[1]);
+    for (int i = 0; i &lt; M; i++) printf(&quot; %.0f&quot;, recv_from_left[i]);
+    printf(&quot;\n&quot;);
+
+    MPI_Type_free(&amp;col_type);
+    free(grid);
+    MPI_Comm_free(&amp;cart);
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+            </section>
+
+            <section id="cartesian">
+                <h2 id="cartesian">Cartesian Topologies</h2>
+                <div class="snippet"><pre><code class="language-c">// Create a 2D periodic (toroidal) Cartesian communicator:
+int dims[2]    = {{q, q}};     // q x q grid
+int periods[2] = {{1, 1}};     // periodic (wrap-around) in both dims
+MPI_Comm cart_comm;
+MPI_Cart_create(MPI_COMM_WORLD, 2, dims, periods,
+                1 /* reorder */, &amp;cart_comm);
+
+// Get coordinates of my rank:
+int coords[2];
+MPI_Cart_coords(cart_comm, rank, 2, coords);
+int my_row = coords[0], my_col = coords[1];
+
+// Find neighbours in a given dimension:
+// MPI_Cart_shift(comm, direction, disp, &amp;source, &amp;dest)
+// direction=0: row dimension; direction=1: col dimension
+int left, right, up, down;
+MPI_Cart_shift(cart_comm, 1, 1, &amp;left, &amp;right);   // horizontal
+MPI_Cart_shift(cart_comm, 0, 1, &amp;up,   &amp;down);    // vertical
+
+// Sendrecv to shift data (avoids deadlock):
+MPI_Sendrecv_replace(buf, count, type, right, tag, left, tag, cart_comm, MPI_STATUS_IGNORE);
+
+// Free the communicator when done:
+MPI_Comm_free(&amp;cart_comm);</code></pre></div>
+            </section>
+
+            <section id="algorithms">
+                <h2 id="algorithms">Parallel Algorithms</h2>
+
+                <h3>Cannon&#39;s Matrix Multiplication</h3>
+                <p>Distributed matrix multiply on a &radic;P &#215; &radic;P process grid. C = A &#215; B, all matrices distributed in blocks.</p>
+                <div class="diagram">3-phase algorithm:
+1. Initial skewing: shift A blocks LEFT by row index; B blocks UP by col index
+2. q rounds: each round does C_local += A_local * B_local,
+             then shift A one step left, B one step up
+3. Each process holds its block of C
+
+Requirements: P must be a perfect square; n divisible by sqrt(P)</div>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p11_cannon.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P11: Cannon&#x27;s Algorithm for Distributed Matrix Multiplication
+ *
+ * Multiply two n×n matrices A and B stored in a sqrt(P)×sqrt(P) process grid.
+ * Each process owns an (n/q)×(n/q) sub-block, where q = sqrt(P).
+ *
+ * ALGORITHM (3 phases):
+ *
+ * Phase 1 — Initial Skewing:
+ *   Shift A blocks: process (i,j) sends its A block LEFT by i steps.
+ *   Shift B blocks: process (i,j) sends its B block UP   by j steps.
+ *   This aligns the blocks so the first local multiply is correct.
+ *
+ * Phase 2 — q Rounds of { multiply, shift }:
+ *   Each round: C_local += A_local * B_local
+ *   Then shift A left by 1, B up by 1 (circular within rows/columns).
+ *
+ * Phase 3 — C_local is the correct (i,j) block of C.
+ *
+ * MPI topology primitives used:
+ *   MPI_Cart_create   — creates a 2D Cartesian communicator
+ *   MPI_Cart_coords   — converts rank → (row, col) coordinates
+ *   MPI_Cart_shift    — finds neighbours in a given dimension
+ *   MPI_Sendrecv_replace — simultaneous send and receive into the same buffer
+ *
+ * Compile: mpicc -o p11 p11_cannon.c -lm
+ * Run:     mpirun -np 4 ./p11    (uses 2x2 grid, n=4)
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;math.h&gt;
+#include &lt;string.h&gt;
+
+/* Multiply two (bs x bs) matrices: C += A * B */
+static void mat_mul_local(double *C, const double *A, const double *B, int bs) {
+    for (int i = 0; i &lt; bs; i++)
+        for (int k = 0; k &lt; bs; k++)
+            for (int j = 0; j &lt; bs; j++)
+                C[i*bs+j] += A[i*bs+k] * B[k*bs+j];
+}
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    int q = (int)round(sqrt((double)size));
+    if (q * q != size) {
+        if (rank == 0)
+            fprintf(stderr, &quot;P must be a perfect square. Got P=%d\n&quot;, size);
+        MPI_Finalize();
+        return 1;
+    }
+
+    int n  = 4;     /* global matrix dimension */
+    int bs = n / q; /* block size per process */
+
+    /* Create a 2D Cartesian communicator with wrap-around (periodic) */
+    int dims[2]    = {q, q};
+    int periods[2] = {1, 1}; /* wrap-around in both dimensions */
+    MPI_Comm cart_comm;
+    MPI_Cart_create(MPI_COMM_WORLD, 2, dims, periods, 1, &amp;cart_comm);
+
+    int coords[2];
+    MPI_Cart_coords(cart_comm, rank, 2, coords);
+    int my_row = coords[0], my_col = coords[1];
+
+    /* Allocate local blocks */
+    int bsz = bs * bs;
+    double *A_local = (double *)calloc(bsz, sizeof(double));
+    double *B_local = (double *)calloc(bsz, sizeof(double));
+    double *C_local = (double *)calloc(bsz, sizeof(double));
+
+    /* Initialise: A = I (identity), B = process-rank matrix, so C = B */
+    for (int i = 0; i &lt; bs; i++)
+        A_local[i * bs + i] = 1.0; /* identity block */
+    for (int i = 0; i &lt; bsz; i++)
+        B_local[i] = (double)(rank + 1);
+
+    /* ------------------------------------------------------------------ */
+    /* Phase 1: Initial skewing                                            */
+    /* ------------------------------------------------------------------ */
+    /* Shift A in process row my_row: left by my_row steps */
+    int src_A, dst_A, src_B, dst_B;
+    MPI_Cart_shift(cart_comm, 1, -my_row, &amp;src_A, &amp;dst_A); /* dim=1 (cols) */
+    MPI_Sendrecv_replace(A_local, bsz, MPI_DOUBLE,
+                         dst_A, 0, src_A, 0, cart_comm, MPI_STATUS_IGNORE);
+
+    /* Shift B in process column my_col: up by my_col steps */
+    MPI_Cart_shift(cart_comm, 0, -my_col, &amp;src_B, &amp;dst_B); /* dim=0 (rows) */
+    MPI_Sendrecv_replace(B_local, bsz, MPI_DOUBLE,
+                         dst_B, 1, src_B, 1, cart_comm, MPI_STATUS_IGNORE);
+
+    /* ------------------------------------------------------------------ */
+    /* Phase 2: q rounds of multiply-and-shift                            */
+    /* ------------------------------------------------------------------ */
+    int left, right, up, down;
+    MPI_Cart_shift(cart_comm, 1, -1, &amp;right, &amp;left);  /* shift A left  */
+    MPI_Cart_shift(cart_comm, 0, -1, &amp;down,  &amp;up);    /* shift B up    */
+
+    for (int step = 0; step &lt; q; step++) {
+        /* Local matrix multiply: C += A * B */
+        mat_mul_local(C_local, A_local, B_local, bs);
+
+        /* Shift A one step left */
+        MPI_Sendrecv_replace(A_local, bsz, MPI_DOUBLE,
+                             left, 2, right, 2, cart_comm, MPI_STATUS_IGNORE);
+        /* Shift B one step up */
+        MPI_Sendrecv_replace(B_local, bsz, MPI_DOUBLE,
+                             up,   3, down,  3, cart_comm, MPI_STATUS_IGNORE);
+    }
+
+    /* Print C_local on each process */
+    for (int r = 0; r &lt; size; r++) {
+        if (rank == r) {
+            printf(&quot;Process (%d,%d) C block:\n&quot;, my_row, my_col);
+            for (int i = 0; i &lt; bs; i++) {
+                for (int j = 0; j &lt; bs; j++)
+                    printf(&quot;%6.1f &quot;, C_local[i*bs+j]);
+                printf(&quot;\n&quot;);
+            }
+        }
+        MPI_Barrier(cart_comm);
+    }
+
+    free(A_local); free(B_local); free(C_local);
+    MPI_Comm_free(&amp;cart_comm);
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+
+                <h3>Odd-Even Transposition Sort</h3>
+                <div class="diagram">Sort N elements distributed across P processes:
+1. Each process sorts its local chunk
+2. P rounds alternating:
+   Odd  rounds: pairs (0,1), (2,3), (4,5), ...
+   Even rounds: pairs (1,2), (3,4), (5,6), ...
+3. Each pair: lower-rank keeps smaller half, higher-rank keeps larger half</div>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p12_odd_even_sort.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P12: Distributed Odd-Even Transposition Sort
+ *
+ * Sort a distributed array of N integers across P processes.
+ *
+ * ALGORITHM:
+ *   1. Each process sorts its local N/P elements with qsort.
+ *   2. Perform P phases of odd-even neighbour comparisons:
+ *        Odd  phases: process pairs (0,1), (2,3), (4,5), ...
+ *        Even phases: process pairs (1,2), (3,4), (5,6), ...
+ *      In each paired exchange, the lower-ranked process keeps the
+ *      smaller half and the higher-ranked keeps the larger half.
+ *   3. After P phases the global array is sorted.
+ *
+ * KEY: compare_split(local[], received[], buf[], N/P, keep_low)
+ *   Merge local and received into a sorted buffer, then copy either
+ *   the lower half (keep_low=1) or upper half (keep_low=0) back.
+ *
+ * Compile: mpicc -o p12 p12_odd_even_sort.c
+ * Run:     mpirun -np 4 ./p12
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+#define N 16  /* total elements; must be divisible by P */
+
+static int cmp_int(const void *a, const void *b) {
+    return (*(int*)a) - (*(int*)b);
+}
+
+/* Merge local[n] and recv[n] into a sorted array, keep lower or upper half */
+static void compare_split(int *local, int *recv, int *tmp, int n, int keep_low) {
+    /* Merge the two sorted halves into tmp */
+    int i = 0, j = 0, k = 0;
+    while (i &lt; n &amp;&amp; j &lt; n)
+        tmp[k++] = (local[i] &lt;= recv[j]) ? local[i++] : recv[j++];
+    while (i &lt; n) tmp[k++] = local[i++];
+    while (j &lt; n) tmp[k++] = recv[j++];
+
+    /* Copy back the relevant half */
+    int start = keep_low ? 0 : n;
+    for (int x = 0; x &lt; n; x++)
+        local[x] = tmp[start + x];
+}
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    int local_n = N / size;
+
+    /* Initialise local data in reverse order to stress-test the sort */
+    int *local = (int *)malloc(local_n * sizeof(int));
+    int *recv  = (int *)malloc(local_n * sizeof(int));
+    int *tmp   = (int *)malloc(2 * local_n * sizeof(int));
+
+    for (int i = 0; i &lt; local_n; i++)
+        local[i] = N - (rank * local_n + i);  /* reverse order globally */
+
+    /* Step 1: sort local chunk */
+    qsort(local, local_n, sizeof(int), cmp_int);
+
+    /* Step 2: P phases of odd-even exchange */
+    for (int phase = 0; phase &lt; size; phase++) {
+        int partner = -1;
+        int keep_low = 0;
+
+        if (phase % 2 == 1) {
+            /* Odd phase: pairs (0,1),(2,3),... */
+            if (rank % 2 == 0) { partner = rank + 1; keep_low = 1; }
+            else               { partner = rank - 1; keep_low = 0; }
+        } else {
+            /* Even phase: pairs (1,2),(3,4),... */
+            if (rank % 2 == 1) { partner = rank + 1; keep_low = 1; }
+            else if (rank &gt; 0) { partner = rank - 1; keep_low = 0; }
+        }
+
+        if (partner &gt;= 0 &amp;&amp; partner &lt; size) {
+            /* Exchange local arrays with partner */
+            MPI_Sendrecv(local, local_n, MPI_INT, partner, 0,
+                         recv,  local_n, MPI_INT, partner, 0,
+                         MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+            compare_split(local, recv, tmp, local_n, keep_low);
+        }
+    }
+
+    /* Step 3: print sorted result in rank order */
+    for (int r = 0; r &lt; size; r++) {
+        if (rank == r) {
+            printf(&quot;Rank %d:&quot;, rank);
+            for (int i = 0; i &lt; local_n; i++) printf(&quot; %2d&quot;, local[i]);
+            printf(&quot;\n&quot;);
+        }
+        MPI_Barrier(MPI_COMM_WORLD);
+    }
+
+    free(local); free(recv); free(tmp);
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+
+                <h3>Parallel k-Means Clustering</h3>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p14_kmeans.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P14: Parallel k-means Clustering
+ *
+ * Each process owns a subset of data points (2D, for simplicity).
+ * We run k-means iterations until convergence or max_iter.
+ *
+ * PARALLEL STRATEGY per iteration:
+ *   1. Broadcast current centroids to all processes.
+ *   2. Each process assigns its local points to the nearest centroid.
+ *   3. Each process accumulates local_sum[k][2] and local_count[k].
+ *   4. MPI_Allreduce sums these across all processes.
+ *   5. New centroid = global_sum[k] / global_count[k].
+ *   6. Repeat.
+ *
+ * WHY Allreduce (not Reduce + Bcast)?
+ *   All processes need the new centroids for the next iteration.
+ *   Allreduce delivers the result everywhere in one collective,
+ *   avoiding a separate Bcast after Reduce.
+ *
+ * Compile: mpicc -o p14 p14_kmeans.c -lm
+ * Run:     mpirun -np 4 ./p14
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;math.h&gt;
+#include &lt;float.h&gt;
+
+#define K          3    /* number of clusters */
+#define LOCAL_N    10   /* data points per process */
+#define MAX_ITER   20
+#define DIM        2
+
+static double dist2(double *a, double *b) {
+    double dx = a[0]-b[0], dy = a[1]-b[1];
+    return dx*dx + dy*dy;
+}
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    /* Synthetic local data: spread around K natural clusters */
+    double local_pts[LOCAL_N][DIM];
+    srand(rank * 1234 + 5678);
+    for (int i = 0; i &lt; LOCAL_N; i++) {
+        int cluster = i % K;
+        local_pts[i][0] = cluster * 10.0 + (rand() % 5);
+        local_pts[i][1] = cluster * 10.0 + (rand() % 5);
+    }
+
+    /* Centroids initialised by rank 0 and broadcast */
+    double centroids[K][DIM];
+    if (rank == 0) {
+        for (int k = 0; k &lt; K; k++) {
+            centroids[k][0] = k * 10.0;
+            centroids[k][1] = k * 10.0;
+        }
+    }
+
+    /* Step 1 (iteration 0): broadcast initial centroids */
+    MPI_Bcast(centroids, K * DIM, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+
+    int assignments[LOCAL_N];
+
+    for (int iter = 0; iter &lt; MAX_ITER; iter++) {
+
+        /* Step 2: assign each local point to nearest centroid */
+        for (int i = 0; i &lt; LOCAL_N; i++) {
+            double best = DBL_MAX;
+            for (int k = 0; k &lt; K; k++) {
+                double d = dist2(local_pts[i], centroids[k]);
+                if (d &lt; best) { best = d; assignments[i] = k; }
+            }
+        }
+
+        /* Step 3: accumulate local sums and counts */
+        double local_sum[K][DIM];
+        int    local_cnt[K];
+        for (int k = 0; k &lt; K; k++) {
+            local_sum[k][0] = local_sum[k][1] = 0.0;
+            local_cnt[k] = 0;
+        }
+        for (int i = 0; i &lt; LOCAL_N; i++) {
+            int k = assignments[i];
+            local_sum[k][0] += local_pts[i][0];
+            local_sum[k][1] += local_pts[i][1];
+            local_cnt[k]++;
+        }
+
+        /* Step 4: global reduce */
+        double global_sum[K][DIM];
+        int    global_cnt[K];
+        MPI_Allreduce(local_sum, global_sum, K * DIM, MPI_DOUBLE, MPI_SUM,
+                      MPI_COMM_WORLD);
+        MPI_Allreduce(local_cnt, global_cnt, K,       MPI_INT,    MPI_SUM,
+                      MPI_COMM_WORLD);
+
+        /* Step 5: update centroids */
+        double max_shift = 0.0;
+        for (int k = 0; k &lt; K; k++) {
+            if (global_cnt[k] == 0) continue;
+            double new_x = global_sum[k][0] / global_cnt[k];
+            double new_y = global_sum[k][1] / global_cnt[k];
+            double shift = dist2(centroids[k], (double[]){new_x, new_y});
+            if (shift &gt; max_shift) max_shift = shift;
+            centroids[k][0] = new_x;
+            centroids[k][1] = new_y;
+        }
+
+        if (rank == 0)
+            printf(&quot;Iter %2d: max_centroid_shift = %.4f\n&quot;, iter, sqrt(max_shift));
+
+        if (max_shift &lt; 1e-6) break; /* converged */
+    }
+
+    if (rank == 0) {
+        printf(&quot;Final centroids:\n&quot;);
+        for (int k = 0; k &lt; K; k++)
+            printf(&quot;  C[%d] = (%.2f, %.2f)\n&quot;, k, centroids[k][0], centroids[k][1]);
+    }
+
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+
+                <h3>Graph Degree Count &amp; PageRank</h3>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p15_graph.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P15: Graph Analytics — Edge-Based Decomposition (Degree Counting)
+ *
+ * Each process holds a disjoint subset of edges (u, v).
+ * GOAL: compute the degree of every vertex (count how many edges touch it).
+ *
+ * PARALLEL STRATEGY:
+ *   1. Each process counts vertex degrees from its local edge list.
+ *   2. MPI_Allreduce (MPI_SUM) aggregates degree arrays across all processes.
+ *      Every process ends up with the complete degree array.
+ *
+ * PAGERANK EXTENSION (brief — no code):
+ *   For one PageRank iteration:
+ *   - Each process computes rank_contribution[v] += rank[u] / out_degree[u]
+ *     for every local edge (u -&gt; v).
+ *   - MPI_Allreduce (MPI_SUM) aggregates rank_contribution to all processes.
+ *   - Multiply by damping factor and add (1-d)/N.
+ *   This is exactly the same pattern: local scatter + global reduce.
+ *
+ * Compile: mpicc -o p15 p15_graph.c
+ * Run:     mpirun -np 4 ./p15
+ */
+
+#include &lt;mpi.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+#define V 8   /* number of vertices (global) */
+
+/* Each process has a hardcoded local edge list for this example */
+static void get_local_edges(int rank, int *nedges, int edges[][2]) {
+    /*
+     * Global edge list (undirected):
+     *   (0,1),(0,2),(1,3),(2,3),(3,4),(4,5),(5,6),(6,7),(7,0),(2,5)
+     * Distribute round-robin across processes.
+     */
+    static int all_edges[][2] = {
+        {0,1},{0,2},{1,3},{2,3},{3,4},{4,5},{5,6},{6,7},{7,0},{2,5}
+    };
+    int total = 10;
+    int size;
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    *nedges = 0;
+    for (int i = rank; i &lt; total; i += size) {
+        edges[(*nedges)][0] = all_edges[i][0];
+        edges[(*nedges)][1] = all_edges[i][1];
+        (*nedges)++;
+    }
+}
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&amp;argc, &amp;argv);
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    /* Step 1: get this process&#x27;s edges */
+    int nedges;
+    int edges[10][2];
+    get_local_edges(rank, &amp;nedges, edges);
+
+    /* Step 2: count local degrees */
+    int local_degree[V];
+    memset(local_degree, 0, sizeof(local_degree));
+    for (int i = 0; i &lt; nedges; i++) {
+        local_degree[edges[i][0]]++;   /* undirected: increment both endpoints */
+        local_degree[edges[i][1]]++;
+    }
+
+    /* Step 3: reduce to get global degrees on all processes */
+    int global_degree[V];
+    MPI_Allreduce(local_degree, global_degree, V, MPI_INT, MPI_SUM,
+                  MPI_COMM_WORLD);
+
+    /* Print on rank 0 */
+    if (rank == 0) {
+        printf(&quot;Vertex degrees:\n&quot;);
+        for (int v = 0; v &lt; V; v++)
+            printf(&quot;  deg(%d) = %d\n&quot;, v, global_degree[v]);
+        /* Verify: sum of degrees = 2 * num_edges = 20 */
+        int deg_sum = 0;
+        for (int v = 0; v &lt; V; v++) deg_sum += global_degree[v];
+        printf(&quot;Sum of degrees = %d (should be 20)\n&quot;, deg_sum);
+    }
+
+    /*
+     * PageRank extension sketch (one iteration):
+     *
+     *   float rank_val[V], contrib[V] = {0};
+     *   for each local edge (u,v):
+     *       contrib[v] += rank_val[u] / global_degree[u];
+     *   MPI_Allreduce(contrib, new_rank, V, MPI_FLOAT, MPI_SUM, MPI_COMM_WORLD);
+     *   for v: new_rank[v] = (1-d)/V + d * new_rank[v];
+     */
+
+    MPI_Finalize();
+    return 0;
+}
+</code></pre></div>
+
+                <div class="gotchas">
+                    <h3>MPI Gotchas</h3>
+                    <ul>
+                        <li><strong>MPI_Finalize is mandatory:</strong> skipping it causes undefined behaviour and resource leaks, even on error paths.</li>
+                        <li><strong>All processes must call collectives:</strong> calling <code>MPI_Bcast</code> on only some processes will hang forever.</li>
+                        <li><strong>Tag must match:</strong> sender&#39;s tag and receiver&#39;s tag must match (unless receiver uses <code>MPI_ANY_TAG</code>).</li>
+                        <li><strong>MPI_Scatter requires N % P == 0:</strong> use <code>MPI_Scatterv</code> for unequal distributions.</li>
+                        <li><strong>MPI_Type_commit is mandatory:</strong> using an uncommitted type causes an MPI error (or crash).</li>
+                        <li><strong>Non-blocking buffers:</strong> do not read the recv buffer or modify the send buffer until <code>MPI_Wait</code> / <code>MPI_Waitall</code> returns.</li>
+                        <li><strong>MPI_Allreduce vs Reduce + Bcast:</strong> prefer <code>MPI_Allreduce</code> when all processes need the result &mdash; MPI can optimize it as a single collective.</li>
+                        <li><strong>MPI_Sendrecv count mismatch:</strong> if sendcount &#8800; recvcount, you may truncate or read garbage data.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cuda.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/toc.js"></script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Models &mdash; COL380 Study Guide</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <link rel="stylesheet" href="../css/code.css">
+    <script src="../js/theme.js"></script>
+    
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar__brand">
+            <a href="../index.html">COL380 Study Guide</a>
+            <button id="theme-toggle" title="Toggle dark mode">&#9728;</button>
+        </div>
+        <nav class="sidebar__nav">
+            <span class="nav-section-title">Course Pages</span>
+            <div class="nav-section"><a href="../index.html">Home</a></div>
+            <div class="nav-section">
+                <a href="foundations.html">1. Foundations</a>
+                <a href="foundations.html#concurrency" class="sub">Concurrency &amp; Parallelism</a>
+                <a href="foundations.html#amdahl" class="sub">Amdahl's &amp; Gustafson's Laws</a>
+                <a href="foundations.html#process-thread" class="sub">Process vs Thread</a>
+                <a href="foundations.html#cache-hierarchy" class="sub">Cache Hierarchy</a>
+                <a href="foundations.html#cache-coherence" class="sub">Cache Coherence (MESI)</a>
+                <a href="foundations.html#false-sharing" class="sub">False Sharing</a>
+            </div>
+            <div class="nav-section">
+                <a href="openmp.html">2. OpenMP</a>
+                <a href="openmp.html#fork-join" class="sub">Fork-Join Model</a>
+                <a href="openmp.html#data-sharing" class="sub">Data Sharing Clauses</a>
+                <a href="openmp.html#work-sharing" class="sub">Work-Sharing</a>
+                <a href="openmp.html#scheduling" class="sub">Scheduling</a>
+                <a href="openmp.html#synchronization" class="sub">Synchronization</a>
+                <a href="openmp.html#reduction" class="sub">Reduction</a>
+                <a href="openmp.html#tasks" class="sub">Tasks</a>
+            </div>
+            <div class="nav-section">
+                <a href="memory-models.html" class="active">3. Memory Models</a>
+                <a href="memory-models.html#sequential-consistency" class="sub">Sequential Consistency</a>
+                <a href="memory-models.html#linearizability" class="sub">Linearizability</a>
+                <a href="memory-models.html#causal-consistency" class="sub">Causal Consistency</a>
+                <a href="memory-models.html#happens-before" class="sub">Happens-Before</a>
+                <a href="memory-models.html#fences" class="sub">Memory Fences</a>
+                <a href="memory-models.html#hardware-primitives" class="sub">TAS / FAS / CAS</a>
+            </div>
+            <div class="nav-section">
+                <a href="mutual-exclusion.html">4. Mutual Exclusion</a>
+                <a href="mutual-exclusion.html#petersons" class="sub">Peterson's Algorithm</a>
+                <a href="mutual-exclusion.html#bakery" class="sub">Bakery Algorithm</a>
+                <a href="mutual-exclusion.html#lock-free" class="sub">Lock-Free / Wait-Free</a>
+            </div>
+            <div class="nav-section">
+                <a href="cuda.html">5. CUDA / GPU</a>
+                <a href="cuda.html#gpu-architecture" class="sub">GPU Architecture</a>
+                <a href="cuda.html#kernel-syntax" class="sub">Kernel Syntax</a>
+                <a href="cuda.html#memory-hierarchy" class="sub">Memory Hierarchy</a>
+                <a href="cuda.html#synchronization" class="sub">Synchronization</a>
+                <a href="cuda.html#atomics" class="sub">Atomic Operations</a>
+                <a href="cuda.html#matrix-multiply" class="sub">Matrix Multiplication</a>
+                <a href="cuda.html#streams" class="sub">CUDA Streams</a>
+            </div>
+            <div class="nav-section">
+                <a href="mpi.html">6. MPI</a>
+                <a href="mpi.html#spmd" class="sub">SPMD Model</a>
+                <a href="mpi.html#point-to-point" class="sub">Point-to-Point</a>
+                <a href="mpi.html#deadlock" class="sub">Deadlock</a>
+                <a href="mpi.html#collectives" class="sub">Collectives</a>
+                <a href="mpi.html#derived-types" class="sub">Derived Types</a>
+                <a href="mpi.html#cartesian" class="sub">Cartesian Topologies</a>
+                <a href="mpi.html#algorithms" class="sub">Parallel Algorithms</a>
+            </div>
+            <div class="nav-section">
+                <a href="parallel-algorithms.html">7. Parallel Algorithms</a>
+                <a href="parallel-algorithms.html#pram" class="sub">PRAM Model</a>
+                <a href="parallel-algorithms.html#prefix-sum" class="sub">Prefix Sum</a>
+                <a href="parallel-algorithms.html#radix-sort" class="sub">Radix Sort</a>
+                <a href="parallel-algorithms.html#bfs" class="sub">Parallel BFS</a>
+                <a href="parallel-algorithms.html#dfs" class="sub">Parallel DFS</a>
+                <a href="parallel-algorithms.html#kruskal" class="sub">Kruskal's MST</a>
+            </div>
+        </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <button class="hamburger" id="hamburger">&#9776;</button>
+    <main class="content">
+        <div class="content__inner">
+            <div class="page-header">
+                <h1>Memory Models</h1>
+                <p class="subtitle">Consistency, ordering, and synchronisation primitives</p>
+            </div>
+
+            <section id="sequential-consistency">
+                <h2 id="sequential-consistency">Sequential Consistency (SC)</h2>
+                <p>Lamport&#39;s 1979 definition: a multiprocessor is sequentially consistent if the result of any execution is the same as if the operations of all processors were executed in some sequential order, and the operations of each individual processor appear in this sequence in the order specified by its program.</p>
+                <p>Two conditions must hold:</p>
+                <ol>
+                    <li>Operations of each thread appear in <strong>program order</strong>.</li>
+                    <li>All threads agree on a single <strong>global interleaving</strong> of all operations.</li>
+                </ol>
+
+                <h3>Store-Buffering Counterexample</h3>
+                <div class="diagram">Initial state: x = 0, y = 0
+
+Thread 1:          Thread 2:
+  x = 1;             y = 1;
+  r1 = y;            r2 = x;
+
+Question: Can the final state be r1 = 0, r2 = 0 under SC?
+
+Under SC: NO. One of the two stores must happen first.
+  If x=1 before y=1: r2 = x = 1, contradiction.
+  If y=1 before x=1: r1 = y = 1, contradiction.
+
+Under TSO (x86): YES. Store buffers can delay visibility of stores,
+so both threads might read the stale value 0.</div>
+
+                <div class="gotchas">
+                    <h3>Key Insight</h3>
+                    <ul>
+                        <li>x86 does NOT implement SC &mdash; it implements TSO (Total Store Order) which allows store-load reordering.</li>
+                        <li>To get SC behaviour on x86 you need <code>mfence</code> after each store.</li>
+                        <li><code>volatile</code> in C/C++ prevents <em>compiler</em> reordering but does NOT prevent <em>hardware</em> reordering.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="linearizability">
+                <h2 id="linearizability">Linearizability</h2>
+                <p>A property of concurrent <em>objects</em> (data structures). An operation on an object is <strong>linearizable</strong> if it appears to take effect instantaneously at some point (the <em>linearization point</em>) between its invocation and its response.</p>
+
+                <div class="diagram">Time ──────────────────────────────────────────────────────────────&gt;
+
+Thread 1: [────── enqueue(5) ──────]
+Thread 2:           [── dequeue() returns 5 ──]
+Thread 3:     [────── enqueue(3) ──────]
+
+Linearization points (each operation appears atomic at some instant):
+  enqueue(5) linearizes at ●
+  enqueue(3) linearizes at ●
+  dequeue()  linearizes at ●
+
+The concurrent execution is linearizable if there exists a valid
+sequential execution consistent with these instant effects.</div>
+
+                <h3>Linearizability vs Sequential Consistency</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Property</th><th>Scope</th><th>Composable?</th><th>Stronger?</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Linearizability</strong></td><td>Individual operations/objects</td><td>Yes &mdash; composition of linearizable objects is linearizable</td><td>Yes (implies SC for operations)</td></tr>
+                            <tr><td><strong>Sequential Consistency</strong></td><td>Entire system</td><td>No &mdash; composition of SC objects may not be SC</td><td>No</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="causal-consistency">
+                <h2 id="causal-consistency">Causal &amp; Processor Consistency</h2>
+
+                <h3>Causal Consistency</h3>
+                <p>Only <em>causally related</em> operations must be seen in the same order by all processes. Concurrent (causally independent) operations may be seen in different orders.</p>
+                <div class="diagram">Process 1: write(x, 1)
+Process 2: read(x) → 1; write(y, 2)   &lt;-- y=2 causally depends on x=1
+Process 3: MUST see: x=1 before y=2 (causal order must be preserved)
+Process 4: MAY see x=1 and y=2 in any order (if they have no causal link)</div>
+
+                <h3>Processor Consistency</h3>
+                <p>Each processor&#39;s writes are seen in order by all other processors, but different processors&#39; writes may interleave differently for different observers. Weaker than SC, stronger than causal.</p>
+                <p>x86 TSO is approximately processor consistency &mdash; all writes become globally visible in program order per core, but with store buffers allowing local reads before stores flush.</p>
+
+                <h3>Consistency Model Hierarchy (weakest → strongest)</h3>
+                <div class="diagram">Eventual &lt; Causal &lt; Processor &lt; Sequential &lt; Linearizable
+                          (weakest)                                  (strongest)</div>
+            </section>
+
+            <section id="happens-before">
+                <h2 id="happens-before">Happens-Before</h2>
+                <p>Lamport&#39;s <strong>happens-before</strong> relation (&#8594;) defines a partial order on events:</p>
+                <ul>
+                    <li><strong>Program order:</strong> If a and b are events in the same thread and a comes before b in the program, then a &#8594; b.</li>
+                    <li><strong>Message passing:</strong> If thread 1 sends a message m and thread 2 receives m, then send(m) &#8594; recv(m).</li>
+                    <li><strong>Transitivity:</strong> If a &#8594; b and b &#8594; c, then a &#8594; c.</li>
+                </ul>
+                <p>If neither a &#8594; b nor b &#8594; a, events a and b are <strong>concurrent</strong>.</p>
+
+                <div class="info-box">
+                    <p><strong>Practical implication:</strong> If write W happens-before read R (of the same variable), R is guaranteed to see the value written by W. If W and R are concurrent, the read may see any value &mdash; this is a data race.</p>
+                </div>
+
+                <h3>C11/C++11 Memory Ordering</h3>
+                <div class="snippet"><pre><code class="language-c">#include &lt;stdatomic.h&gt;   // C11
+
+atomic_int x = 0;
+
+// Thread 1:
+atomic_store_explicit(&amp;x, 42, memory_order_release);  // release: all prior writes visible
+
+// Thread 2:
+int val = atomic_load_explicit(&amp;x, memory_order_acquire);  // acquire: sees all writes before release
+// If val == 42, all writes before the release are now visible here
+
+// Strongest: seq_cst (default)
+atomic_store(&amp;x, 42);   // same as memory_order_seq_cst
+int v = atomic_load(&amp;x);</code></pre></div>
+            </section>
+
+            <section id="fences">
+                <h2 id="fences">Memory Fences / Barriers</h2>
+
+                <h3>x86 Instructions</h3>
+                <div class="snippet"><pre><code class="language-c">// x86 assembly (inline in C via __asm__)
+asm volatile(&quot;mfence&quot; ::: &quot;memory&quot;);   // full fence: all loads/stores complete
+asm volatile(&quot;sfence&quot; ::: &quot;memory&quot;);   // store fence: all prior stores complete
+asm volatile(&quot;lfence&quot; ::: &quot;memory&quot;);   // load fence: all prior loads complete
+
+// On x86, TSO makes lfence and sfence cheap; mfence is costly (~40 cycles)</code></pre></div>
+
+                <h3>C11 Fences</h3>
+                <div class="snippet"><pre><code class="language-c">#include &lt;stdatomic.h&gt;
+atomic_thread_fence(memory_order_seq_cst);  // full fence
+atomic_thread_fence(memory_order_release);  // store fence
+atomic_thread_fence(memory_order_acquire);  // load fence
+atomic_signal_fence(memory_order_seq_cst);  // prevents compiler reorder only (no CPU fence)</code></pre></div>
+
+                <h3>OpenMP Flush</h3>
+                <div class="snippet"><pre><code class="language-c">#pragma omp flush          // all threads see consistent memory
+#pragma omp flush(x, y)   // flush only x and y
+// Implicit flush occurs at: barriers, lock/unlock, atomic (some), critical section boundaries</code></pre></div>
+
+                <div class="info-box">
+                    <strong>What flush actually does (from lecture):</strong>
+                    <ul style="margin:0.5em 0 0 1.2em">
+                        <li><strong>Write-back:</strong> dirty cache lines for the flushed variables are written back to the coherence point (shared memory or LLC).</li>
+                        <li><strong>Invalidate:</strong> cached copies of the flushed variables in this thread's private view are invalidated, so the next read fetches the fresh value.</li>
+                        <li><strong>NOT atomic:</strong> flush does not make compound read-modify-write operations atomic.</li>
+                        <li><strong>NOT mutual exclusion:</strong> two threads can flush and write simultaneously — flush only guarantees <em>visibility</em>, not ordering between those two threads.</li>
+                        <li>To get both visibility <em>and</em> ordering, combine flush with explicit synchronization (barrier, critical, lock).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="hardware-primitives">
+                <h2 id="hardware-primitives">Hardware Primitives: TAS, FAS, CAS</h2>
+
+                <h3>Test-And-Set (TAS)</h3>
+                <p>Atomically reads a byte/word and sets it to 1, returning the old value. Used to implement spin-locks.</p>
+                <div class="snippet"><pre><code class="language-c">// Pseudocode: TAS atomically does:
+// bool TAS(bool *ptr) { bool old = *ptr; *ptr = true; return old; }
+
+// Spin-lock using TAS:
+typedef _Atomic int spinlock_t;
+void lock(spinlock_t *lk)   { while (atomic_exchange(lk, 1)); }   // spin until old value = 0
+void unlock(spinlock_t *lk) { atomic_store(lk, 0); }</code></pre></div>
+
+                <h3>Fetch-And-Store / XCHG (FAS)</h3>
+                <p>Atomically exchanges a register with a memory location. On x86: <code>XCHG reg, [mem]</code> &mdash; implicitly has a LOCK prefix, making it sequentially consistent.</p>
+                <div class="snippet"><pre><code class="language-c">// C11:
+int old = atomic_exchange(&amp;var, new_value);   // returns old, sets new_value</code></pre></div>
+
+                <h3>Compare-And-Swap (CAS)</h3>
+                <p>Atomically: if <code>*addr == expected</code>, write <code>new_val</code> to <code>*addr</code>. Returns whether the swap succeeded (or the old value).</p>
+                <div class="snippet"><pre><code class="language-c">// C11:
+_Atomic int x = 0;
+int expected = 0;
+int new_val  = 42;
+// Returns true if swap succeeded (i.e., *x was 0)
+bool ok = atomic_compare_exchange_strong(&amp;x, &amp;expected, new_val);
+// If false, &#x27;expected&#x27; is updated to the current value of x
+
+// Common pattern: CAS loop
+int old, new;
+do {
+    old = atomic_load(&amp;x);
+    new = old + delta;
+} while (!atomic_compare_exchange_weak(&amp;x, &amp;old, new));
+// Loop: retry if CAS fails (another thread changed x concurrently)</code></pre></div>
+
+                <h3>ABA Problem</h3>
+                <div class="diagram">Initial: *ptr = A
+
+Thread 1: reads old = A  (about to CAS)
+Thread 2: CAS A → B successfully
+Thread 2: CAS B → A successfully   &lt;-- ptr is A again
+Thread 1: CAS A → C succeeds!      &lt;-- BUT state changed and came back!
+
+Solutions:
+  - Tagged pointers: store (pointer, version_counter) in 128-bit atomic
+  - Hazard pointers (lock-free memory reclamation)
+  - ABA-safe data structures</div>
+
+                <h3>LL/SC (ARM, RISC-V)</h3>
+                <p><strong>Load-Linked (LL) / Store-Conditional (SC)</strong>: LL reads a value and sets a "reservation"; SC writes only if the reservation is still valid (no other write to that address since LL). Avoids ABA: SC fails on any intervening write.</p>
+                <div class="snippet"><pre><code class="language-c">// ARM equivalent of CAS using LL/SC (simplified):
+// ldrex r1, [r0]        // LL: load exclusive
+// strex r2, r3, [r0]    // SC: store exclusive; r2 = 0 if success, 1 if failed
+// If r2 != 0: retry loop</code></pre></div>
+
+                <div class="gotchas">
+                    <h3>Common Mistakes</h3>
+                    <ul>
+                        <li><code>volatile</code> prevents <em>compiler</em> reordering but NOT CPU reordering &mdash; it is not a synchronization primitive.</li>
+                        <li>CAS loops are lock-free (at least one thread always makes progress) but NOT wait-free (a thread can be starved indefinitely).</li>
+                        <li>On x86, <code>XCHG</code> always has an implicit LOCK prefix &mdash; it is safe to use for spinlocks. But it also implies a full memory fence.</li>
+                        <li><code>atomic_compare_exchange_weak</code> can fail spuriously even if the value matches &mdash; always use it in a loop. Use <code>_strong</code> only when the loop body is expensive.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cuda.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/toc.js"></script>
+</body>
+</html>

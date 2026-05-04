@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mutual Exclusion &mdash; COL380 Study Guide</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <link rel="stylesheet" href="../css/code.css">
+    <script src="../js/theme.js"></script>
+    
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar__brand">
+            <a href="../index.html">COL380 Study Guide</a>
+            <button id="theme-toggle" title="Toggle dark mode">&#9728;</button>
+        </div>
+        <nav class="sidebar__nav">
+            <span class="nav-section-title">Course Pages</span>
+            <div class="nav-section"><a href="../index.html">Home</a></div>
+            <div class="nav-section">
+                <a href="foundations.html">1. Foundations</a>
+                <a href="foundations.html#concurrency" class="sub">Concurrency &amp; Parallelism</a>
+                <a href="foundations.html#amdahl" class="sub">Amdahl's &amp; Gustafson's Laws</a>
+                <a href="foundations.html#process-thread" class="sub">Process vs Thread</a>
+                <a href="foundations.html#cache-hierarchy" class="sub">Cache Hierarchy</a>
+                <a href="foundations.html#cache-coherence" class="sub">Cache Coherence (MESI)</a>
+                <a href="foundations.html#false-sharing" class="sub">False Sharing</a>
+            </div>
+            <div class="nav-section">
+                <a href="openmp.html">2. OpenMP</a>
+                <a href="openmp.html#fork-join" class="sub">Fork-Join Model</a>
+                <a href="openmp.html#data-sharing" class="sub">Data Sharing Clauses</a>
+                <a href="openmp.html#work-sharing" class="sub">Work-Sharing</a>
+                <a href="openmp.html#scheduling" class="sub">Scheduling</a>
+                <a href="openmp.html#synchronization" class="sub">Synchronization</a>
+                <a href="openmp.html#reduction" class="sub">Reduction</a>
+                <a href="openmp.html#tasks" class="sub">Tasks</a>
+            </div>
+            <div class="nav-section">
+                <a href="memory-models.html">3. Memory Models</a>
+                <a href="memory-models.html#sequential-consistency" class="sub">Sequential Consistency</a>
+                <a href="memory-models.html#linearizability" class="sub">Linearizability</a>
+                <a href="memory-models.html#causal-consistency" class="sub">Causal Consistency</a>
+                <a href="memory-models.html#happens-before" class="sub">Happens-Before</a>
+                <a href="memory-models.html#fences" class="sub">Memory Fences</a>
+                <a href="memory-models.html#hardware-primitives" class="sub">TAS / FAS / CAS</a>
+            </div>
+            <div class="nav-section">
+                <a href="mutual-exclusion.html" class="active">4. Mutual Exclusion</a>
+                <a href="mutual-exclusion.html#petersons" class="sub">Peterson's Algorithm</a>
+                <a href="mutual-exclusion.html#bakery" class="sub">Bakery Algorithm</a>
+                <a href="mutual-exclusion.html#lock-free" class="sub">Lock-Free / Wait-Free</a>
+            </div>
+            <div class="nav-section">
+                <a href="cuda.html">5. CUDA / GPU</a>
+                <a href="cuda.html#gpu-architecture" class="sub">GPU Architecture</a>
+                <a href="cuda.html#kernel-syntax" class="sub">Kernel Syntax</a>
+                <a href="cuda.html#memory-hierarchy" class="sub">Memory Hierarchy</a>
+                <a href="cuda.html#synchronization" class="sub">Synchronization</a>
+                <a href="cuda.html#atomics" class="sub">Atomic Operations</a>
+                <a href="cuda.html#matrix-multiply" class="sub">Matrix Multiplication</a>
+                <a href="cuda.html#streams" class="sub">CUDA Streams</a>
+            </div>
+            <div class="nav-section">
+                <a href="mpi.html">6. MPI</a>
+                <a href="mpi.html#spmd" class="sub">SPMD Model</a>
+                <a href="mpi.html#point-to-point" class="sub">Point-to-Point</a>
+                <a href="mpi.html#deadlock" class="sub">Deadlock</a>
+                <a href="mpi.html#collectives" class="sub">Collectives</a>
+                <a href="mpi.html#derived-types" class="sub">Derived Types</a>
+                <a href="mpi.html#cartesian" class="sub">Cartesian Topologies</a>
+                <a href="mpi.html#algorithms" class="sub">Parallel Algorithms</a>
+            </div>
+            <div class="nav-section">
+                <a href="parallel-algorithms.html">7. Parallel Algorithms</a>
+                <a href="parallel-algorithms.html#pram" class="sub">PRAM Model</a>
+                <a href="parallel-algorithms.html#prefix-sum" class="sub">Prefix Sum</a>
+                <a href="parallel-algorithms.html#radix-sort" class="sub">Radix Sort</a>
+                <a href="parallel-algorithms.html#bfs" class="sub">Parallel BFS</a>
+                <a href="parallel-algorithms.html#dfs" class="sub">Parallel DFS</a>
+                <a href="parallel-algorithms.html#kruskal" class="sub">Kruskal's MST</a>
+            </div>
+        </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <button class="hamburger" id="hamburger">&#9776;</button>
+    <main class="content">
+        <div class="content__inner">
+            <div class="page-header">
+                <h1>Mutual Exclusion Algorithms</h1>
+                <p class="subtitle">Software algorithms for lock-free concurrent access to critical sections</p>
+            </div>
+
+            <section id="petersons">
+                <h2 id="petersons">Peterson's Algorithm (2 Processes)</h2>
+                <p>A classic software-only mutual exclusion algorithm for <em>two</em> threads, requiring only reads and writes (no hardware atomics). Requires sequential consistency to be correct.</p>
+<div class="snippet"><pre><code class="language-c">/* Peterson&#x27;s mutual exclusion for threads 0 and 1 */
+int flag[2] = {0, 0};   // flag[i]=1 means thread i wants to enter CS
+int turn = 0;           // whose &quot;turn&quot; to enter if both want in
+
+/* Thread i wanting to enter critical section: */
+void lock(int i) {
+    int j = 1 - i;          // the other thread
+    flag[i] = 1;             // &quot;I want in&quot;
+    turn = j;                // &quot;but you go first&quot;
+    while (flag[j] &amp;&amp; turn == j)
+        ;  /* busy-wait: if j wants in AND it&#x27;s j&#x27;s turn, spin */
+    /* Critical section now */
+}
+
+void unlock(int i) {
+    flag[i] = 0;   /* &quot;I&#x27;m done, you can go&quot; */
+}</code></pre></div>
+                <h3>Correctness Proofs</h3>
+
+                <div class="info-box">
+                    <strong>Doorway vs. Waiting Room</strong> (Lamport's terminology, used in lecture):
+                    <ul style="margin:0.5rem 0 0 1.2rem;">
+                        <li><strong>Doorway section</strong> &mdash; finite bounded steps: <code>flag[i] = 1; turn = j;</code></li>
+                        <li><strong>Waiting section</strong> &mdash; unbounded spin: <code>while (flag[j] &amp;&amp; turn == j);</code></li>
+                    </ul>
+                    <p style="margin:0.5rem 0 0;">Let <em>D<sub>A</sub><sup>k</sup></em> denote the k-th completion of thread A's doorway, and <em>CS<sub>A</sub><sup>k</sup></em> the corresponding critical-section entry.</p>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Property</th><th>Formal proof sketch</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Mutual Exclusion</strong></td>
+                                <td>Assume both thread 0 and thread 1 are simultaneously in CS. Then <code>flag[0] = flag[1] = true</code>. Thread 0 exited the while-loop, so either <code>flag[1] = false</code> (contradiction) or <code>turn = 0</code>. Thread 1 exited, so <code>turn = 1</code>. But <code>turn</code> is a single variable and cannot equal both 0 and 1. Contradiction &mdash; both cannot be in CS. &#x220e;</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Deadlock-Free</strong></td>
+                                <td>Assume both threads spin simultaneously. Then <code>flag[0] = flag[1] = true</code>. Thread 0's spin condition requires <code>turn = 1</code>; thread 1's requires <code>turn = 0</code>. Both cannot hold at once &mdash; so at least one thread's spin condition is false and it exits the wait, contradicting the assumption. &#x220e;</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Starvation-Free</strong></td>
+                                <td>Suppose thread A spins while thread B repeatedly enters CS. Each time B exits, it sets <code>flag[B] = 0</code>, so A's while-condition becomes false and A can proceed. For B to re-enter it must execute <code>turn = A</code> again, which lets A win the next race. Hence A waits at most one extra CS execution by B. &#x220e;</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bounded Waiting</strong></td>
+                                <td>If <em>D<sub>A</sub><sup>k</sup></em> precedes <em>D<sub>B</sub><sup>j</sup></em> (A completes its doorway before B starts its j-th doorway), then A enters CS before B's (j+r)-th entry for some bounded r. Concretely: after A sets <code>turn = B</code>, B can enter CS at most <strong>once</strong> before A does (B must set <code>turn = A</code> to re-enter, releasing A's wait). The bound is <strong>1</strong>. &#x220e;</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="gotchas">
+                    <h3>Hardware Caveat</h3>
+                    <ul>
+                        <li>Peterson's algorithm requires <strong>sequential consistency</strong>. On x86 (TSO), the store to <code>flag[i]</code> may not be visible before the read of <code>flag[j]</code> in the while-loop because of store buffering.</li>
+                        <li>Fix: add <code>mfence</code> (or <code>atomic_store</code> with <code>memory_order_seq_cst</code>) after setting <code>flag[i]</code>.</li>
+                        <li>Peterson&#39;s is correct only for 2 threads. For N threads, use Bakery or a hardware primitive.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="bakery">
+                <h2 id="bakery">Bakery Algorithm (N Processes)</h2>
+                <p>Lamport&#39;s Bakery algorithm generalises mutual exclusion to N processes. Each process "takes a ticket" (a number) and waits until it holds the lowest ticket. Ties are broken by process ID.</p>
+<div class="snippet"><pre><code class="language-c">/* Lamport&#x27;s Bakery for N threads */
+int choosing[N] = {0};
+int number[N]   = {0};
+
+void lock(int i) {
+    /* Phase 1: take a ticket */
+    choosing[i] = 1;
+    /* ticket = max(number[0..N-1]) + 1 */
+    int max_ticket = 0;
+    for (int j = 0; j &lt; N; j++)
+        if (number[j] &gt; max_ticket) max_ticket = number[j];
+    number[i] = max_ticket + 1;
+    choosing[i] = 0;
+
+    /* Phase 2: wait for our turn */
+    for (int j = 0; j &lt; N; j++) {
+        /* Wait while thread j is still choosing its ticket */
+        while (choosing[j])
+            ;  /* spin */
+        /* Wait while thread j has a lower ticket (or same ticket but lower ID) */
+        while (number[j] != 0 &amp;&amp;
+               (number[j] &lt; number[i] ||
+               (number[j] == number[i] &amp;&amp; j &lt; i)))
+            ;  /* spin */
+    }
+    /* Critical section now */
+}
+
+void unlock(int i) {
+    number[i] = 0;   /* &quot;Done, release my ticket&quot; */
+}</code></pre></div>
+                <h3>Key Design Choices</h3>
+                <ul>
+                    <li><strong>Why <code>choosing</code>?</strong> Without it, a thread might see <code>number[j] = 0</code> while j is in the middle of computing its ticket (before it assigns it). The <code>choosing</code> flag forces us to wait until j has a final ticket value.</li>
+                    <li><strong>Lexicographic ordering <code>(number, id)</code>:</strong> If two threads take the same ticket number (possible due to race in max computation), the smaller process ID wins. This ensures a strict total order.</li>
+                    <li><strong>Complexity:</strong> O(N) per lock acquisition (must check all N processes). Not used in production but important for theoretical understanding.</li>
+                </ul>
+
+                <h3>Formal Correctness Results</h3>
+
+                <div class="diagram">
+                    <strong>Lemma 1 &mdash; Temporal Label Ordering</strong><br>
+                    If thread <em>i</em> completes its doorway <em>before</em> thread <em>j</em> starts its doorway
+                    (written <em>D<sub>i</sub></em> &#x227a; <em>D<sub>j</sub></em>), then
+                    <code>(label[i], i) &lt; (label[j], j)</code> lexicographically.<br><br>
+                    <em>Proof sketch:</em> When j reads all labels to compute its max, i has already
+                    written <code>label[i] &gt; 0</code> and cleared <code>choosing[i]</code>. Therefore
+                    the max seen by j is &ge; <code>label[i]</code>, so
+                    <code>label[j] = max + 1 &gt; label[i]</code>.
+                    Hence <code>(label[j], j) &gt; (label[i], i)</code>. &#x220e;
+                </div>
+
+                <div class="diagram" style="margin-top:1rem;">
+                    <strong>Theorem 1 &mdash; Mutual Exclusion</strong><br>
+                    No two threads can be simultaneously in CS.<br><br>
+                    <em>Proof sketch:</em> Suppose threads i and j are both in CS. WLOG, i entered CS
+                    before j started its doorway. By Lemma 1:
+                    <code>(label[i], i) &lt; (label[j], j)</code>.
+                    During j's wait loop, j checks thread i: since i is in CS,
+                    <code>label[i] &ne; 0</code>. j's inner while-condition
+                    <code>label[i] &ne; 0 &amp;&amp; (label[i], i) &lt; (label[j], j)</code>
+                    is <em>true</em>, so j should still be spinning. But j is in CS &mdash;
+                    it must have seen <code>label[i] = 0</code>, a contradiction. &#x220e;
+                </div>
+            </section>
+
+            <section id="lock-free">
+                <h2 id="lock-free">Lock-Free, Wait-Free, Obstruction-Free</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Property</th><th>Guarantee</th><th>Starvation-free?</th><th>Example</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Wait-Free</strong></td>
+                                <td>Every thread completes its operation in a bounded number of steps, regardless of other threads</td>
+                                <td>Yes</td>
+                                <td>Fetch-and-increment counter; Kogan-Petrank queue</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Lock-Free</strong></td>
+                                <td>At least one thread makes progress in a finite number of steps (system as a whole never stalls)</td>
+                                <td>No (individuals can starve)</td>
+                                <td>CAS loop, Treiber stack, Michael-Scott queue</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Obstruction-Free</strong></td>
+                                <td>A thread makes progress if it runs in isolation (no contention)</td>
+                                <td>No (stalls under contention)</td>
+                                <td>Software transactional memory (STM)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Blocking</strong></td>
+                                <td>A delayed thread can block all others indefinitely</td>
+                                <td>No</td>
+                                <td>mutex, semaphore, Peterson&#39;s</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Hierarchy (strongest &rarr; weakest): <strong>Wait-Free &sup; Lock-Free &sup; Obstruction-Free &sup; Blocking</strong></p>
+
+                <h3>Progress Conditions: Lock-Based vs. Lock-Free (Lecture Table)</h3>
+                <p>The lecture (lec11) frames progress guarantees in a 2&times;2 matrix contrasting <em>who</em> is guaranteed to complete and <em>whether the bound is finite</em>:</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Deadlock-Free<br><small>(system never permanently stuck)</small></th>
+                                <th>Starvation-Free<br><small>(every thread eventually completes)</small></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Lock-Free</strong></td>
+                                <td>At least one thread completes its operation in finite steps; others may starve indefinitely</td>
+                                <td>Every thread eventually completes, but without a bound on waiting time</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Wait-Free</strong></td>
+                                <td>Every thread completes in a <em>bounded</em> number of steps regardless of other threads' speed</td>
+                                <td>(Same guarantee as Wait-Free; bounded completion implies starvation-freedom)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="info-box">
+                    <strong>Formal definitions (from lecture):</strong>
+                    <ul style="margin:0.5rem 0 0 1.2rem;">
+                        <li><strong>Wait-Free</strong>: Every thread completes its operation in a <em>bounded</em> number of steps, regardless of what other threads do. The strongest guarantee.</li>
+                        <li><strong>Lock-Free</strong>: <em>Some</em> thread always makes progress in finite steps. Individual threads may starve, but the system as a whole never stalls.</li>
+                        <li><strong>Starvation-Free (lock-based)</strong>: Every thread eventually acquires the lock, but the wait may be <em>unbounded</em> in time (depends on scheduler fairness). Peterson's and Bakery satisfy this.</li>
+                        <li><strong>Deadlock-Free</strong>: The system as a whole never gets permanently stuck, but individual threads can be blocked forever. Weaker than starvation-free.</li>
+                    </ul>
+                </div>
+
+                <h3>Lock-Free Stack (Treiber Stack)</h3>
+<div class="snippet"><pre><code class="language-c">// Lock-free stack using CAS (simplified — ignores ABA problem)
+typedef struct Node { int val; struct Node *next; } Node;
+_Atomic(Node*) top = NULL;
+
+void push(int val) {
+    Node *node = malloc(sizeof(Node));
+    node-&gt;val = val;
+    Node *old;
+    do {
+        old = atomic_load(&amp;top);
+        node-&gt;next = old;
+    } while (!atomic_compare_exchange_weak(&amp;top, &amp;old, node));
+}
+
+int pop(void) {
+    Node *old, *new;
+    do {
+        old = atomic_load(&amp;top);
+        if (!old) return -1;   // empty
+        new = old-&gt;next;
+    } while (!atomic_compare_exchange_weak(&amp;top, &amp;old, new));
+    int val = old-&gt;val;
+    free(old);   // ABA-safe only with hazard pointers or tagged pointers
+    return val;
+}</code></pre></div>
+                <div class="gotchas">
+                    <h3>Common Mistakes</h3>
+                    <ul>
+                        <li>"Lock-free" does not mean "fast" &mdash; under high contention, CAS retries can make it slower than a mutex (which lets waiting threads sleep).</li>
+                        <li>Wait-free algorithms are theoretically ideal but very hard to implement correctly &mdash; most production code uses lock-free at best.</li>
+                        <li>The ABA problem: always use tagged pointers or hazard pointers when doing lock-free memory reclamation.</li>
+                        <li>Hardware transactional memory (Intel TSX, ARM TME) provides obstruction-free semantics with a blocking fallback path.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cuda.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/toc.js"></script>
+</body>
+</html>

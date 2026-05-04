@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COL380 Study Guide — Parallel & Distributed Programming</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/code.css">
+    <script src="js/theme.js"></script>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar__brand">
+            <a href="index.html">COL380 Study Guide</a>
+            <button id="theme-toggle" title="Toggle dark mode">☀</button>
+        </div>
+        <nav class="sidebar__nav">
+            <span class="nav-section-title">Course Pages</span>
+            <div class="nav-section">
+                <a href="index.html" class="active">Home</a>
+            </div>
+            <div class="nav-section">
+                <a href="pages/foundations.html">1. Foundations</a>
+            </div>
+            <div class="nav-section">
+                <a href="pages/openmp.html">2. OpenMP</a>
+            </div>
+            <div class="nav-section">
+                <a href="pages/memory-models.html">3. Memory Models</a>
+            </div>
+            <div class="nav-section">
+                <a href="pages/mutual-exclusion.html">4. Mutual Exclusion</a>
+            </div>
+            <div class="nav-section">
+                <a href="pages/cuda.html">5. CUDA / GPU</a>
+            </div>
+            <div class="nav-section">
+                <a href="pages/mpi.html">6. MPI</a>
+            </div>
+            <div class="nav-section">
+                <a href="pages/parallel-algorithms.html">7. Parallel Algorithms</a>
+            </div>
+        </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <button class="hamburger" id="hamburger">&#9776;</button>
+
+    <main class="content">
+        <div class="content__inner">
+            <div class="hero">
+                <h1>COL380 / COL730</h1>
+                <p class="meta">
+                    <span>Introduction to Parallel &amp; Distributed Programming</span>
+                    <span>IIT Delhi &bull; Instructor: Prof. Subodh Sharma</span>
+                </p>
+                <p>A complete reference covering OpenMP, CUDA, and MPI &mdash; built for code-heavy exam preparation. Every concept comes with annotated code examples from the lab assignments.</p>
+            </div>
+
+            <h2 id="run" style="border:none;margin-top:0">How to Run This Site</h2>
+            <div class="compile-box">
+                <span class="compile-comment"># Option 1: Open directly (works for all pages)</span>
+                open index.html
+
+                <span class="compile-comment"># Option 2: Serve locally (recommended for best experience)</span>
+                cd /path/to/col380/website/
+                python3 -m http.server 8080
+                <span class="compile-comment"># then open http://localhost:8080 in your browser</span>
+            </div>
+
+            <h2 id="cheatsheet">Compilation Cheatsheet</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Technology</th><th>Compile Command</th><th>Run Command</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>OpenMP</strong></td>
+                            <td><code>gcc -fopenmp -O2 -o name file.c</code></td>
+                            <td><code>OMP_NUM_THREADS=4 ./name</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>MPI</strong></td>
+                            <td><code>mpicc -o name file.c</code></td>
+                            <td><code>mpirun -np 4 ./name</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>CUDA</strong></td>
+                            <td><code>nvcc -O3 -o name file.cu</code></td>
+                            <td><code>./name</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>CUDA + OMP</strong></td>
+                            <td><code>nvcc -O3 -Xcompiler "-O3 -fopenmp" -lm -o name file.cu -lgomp</code></td>
+                            <td><code>./name</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 id="topics">Course Topics</h2>
+            <div class="topic-grid">
+                <a class="topic-card" href="pages/foundations.html">
+                    <span class="card-icon">⚙️</span>
+                    <h3>1. Foundations</h3>
+                    <p>Concurrency, Amdahl's Law, process vs thread, cache hierarchy, MESI coherence, false sharing.</p>
+                </a>
+                <a class="topic-card" href="pages/openmp.html">
+                    <span class="card-icon">🔀</span>
+                    <h3>2. OpenMP</h3>
+                    <p>Fork-join, data sharing, work-sharing, scheduling, critical/atomic/barrier, reduction, tasks.</p>
+                </a>
+                <a class="topic-card" href="pages/memory-models.html">
+                    <span class="card-icon">🧠</span>
+                    <h3>3. Memory Models</h3>
+                    <p>Sequential consistency, linearizability, causal consistency, happens-before, TAS/FAS/CAS.</p>
+                </a>
+                <a class="topic-card" href="pages/mutual-exclusion.html">
+                    <span class="card-icon">🔒</span>
+                    <h3>4. Mutual Exclusion</h3>
+                    <p>Peterson's algorithm, Bakery algorithm, lock-free vs wait-free definitions.</p>
+                </a>
+                <a class="topic-card" href="pages/cuda.html">
+                    <span class="card-icon">🖥️</span>
+                    <h3>5. CUDA / GPU</h3>
+                    <p>GPU architecture, kernel syntax, memory hierarchy, shared memory tiling, atomics, matrix multiply.</p>
+                </a>
+                <a class="topic-card" href="pages/mpi.html">
+                    <span class="card-icon">🌐</span>
+                    <h3>6. MPI</h3>
+                    <p>SPMD, P2P, deadlock, all collectives, derived types, Cartesian topologies, Cannon's algorithm, k-means.</p>
+                </a>
+                <a class="topic-card" href="pages/parallel-algorithms.html">
+                    <span class="card-icon">📊</span>
+                    <h3>7. Parallel Algorithms</h3>
+                    <p>PRAM model, prefix sums (Hillis-Steele &amp; Blelloch), radix sort, parallel BFS/DFS, Kruskal's MST.</p>
+                </a>
+            </div>
+
+            <h2 id="code-index">Code Examples Index</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>File</th><th>Topic</th><th>Key Concepts</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>data_race.c</code></td><td><a href="pages/foundations.html">Foundations</a></td><td>Data race, private vs shared, thread addresses</td></tr>
+                        <tr><td><code>p11_false_sharing.c</code></td><td><a href="pages/foundations.html">Foundations</a></td><td>Cache line padding, false sharing elimination</td></tr>
+                        <tr><td><code>omp_parallel.c</code></td><td><a href="pages/openmp.html">OpenMP</a></td><td>Basic parallel region, fork-join</td></tr>
+                        <tr><td><code>p2_parallel_sum.c</code></td><td><a href="pages/openmp.html">OpenMP</a></td><td>Race condition, critical, atomic, reduction</td></tr>
+                        <tr><td><code>p3_private_shared.c</code></td><td><a href="pages/openmp.html">OpenMP</a></td><td>private vs shared clause</td></tr>
+                        <tr><td><code>p4_matrix_vector.c</code></td><td><a href="pages/openmp.html">OpenMP</a></td><td>Matrix-vector multiply, schedule(static)</td></tr>
+                        <tr><td><code>p5_scheduling.c</code></td><td><a href="pages/openmp.html">OpenMP</a></td><td>static / dynamic / guided scheduling</td></tr>
+                        <tr><td><code>p6_barrier.c</code></td><td><a href="pages/openmp.html">OpenMP</a></td><td>Explicit barrier, nowait</td></tr>
+                        <tr><td><code>p7_critical_atomic.c</code></td><td><a href="pages/openmp.html">OpenMP</a></td><td>critical vs atomic performance</td></tr>
+                        <tr><td><code>p8_reduction.c</code></td><td><a href="pages/openmp.html">OpenMP</a></td><td>Reduction operators (+, max, min, &amp;)</td></tr>
+                        <tr><td><code>p9_fibonacci.c</code></td><td><a href="pages/openmp.html">OpenMP</a></td><td>task, taskwait, cutoff</td></tr>
+                        <tr><td><code>p10_linked_list.c</code></td><td><a href="pages/openmp.html">OpenMP</a></td><td>task + single for linked list</td></tr>
+                        <tr><td><code>tensor_bench.cu</code></td><td><a href="pages/cuda.html">CUDA</a></td><td>Naive kernel, tiled shared memory, benchmarking</td></tr>
+                        <tr><td><code>p1_dot_product.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>MPI_Reduce, partial dot product</td></tr>
+                        <tr><td><code>p2_broadcast.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>MPI_Bcast, MPI_Ibcast</td></tr>
+                        <tr><td><code>p3_scatter_gather.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>MPI_Scatter, MPI_Gather</td></tr>
+                        <tr><td><code>p4_ring.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>Deadlock, blocking/non-blocking ring</td></tr>
+                        <tr><td><code>p5_prefix_sum.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>MPI_Scan (inclusive prefix)</td></tr>
+                        <tr><td><code>p6_struct_type.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>MPI_Type_create_struct</td></tr>
+                        <tr><td><code>p7_column_type.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>MPI_Type_vector for matrix columns</td></tr>
+                        <tr><td><code>p8_alltoall.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>MPI_Alltoall</td></tr>
+                        <tr><td><code>p9_global_max.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>MPI_MAXLOC, MPI_FLOAT_INT</td></tr>
+                        <tr><td><code>p10_gatherv.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>MPI_Gatherv, variable-length gather</td></tr>
+                        <tr><td><code>p11_cannon.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>Cannon's algorithm, MPI_Cart_*</td></tr>
+                        <tr><td><code>p12_odd_even_sort.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>Odd-even transposition sort</td></tr>
+                        <tr><td><code>p13_boundary_col.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>Halo exchange, MPI_Type_vector + Cart</td></tr>
+                        <tr><td><code>p14_kmeans.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>Parallel k-means, MPI_Allreduce</td></tr>
+                        <tr><td><code>p15_graph.c</code></td><td><a href="pages/mpi.html">MPI</a></td><td>Graph degree, edge decomposition</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="js/nav.js"></script>
+    <script src="js/toc.js"></script>
+</body>
+</html>

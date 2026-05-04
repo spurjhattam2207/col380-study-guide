@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenMP &mdash; COL380 Study Guide</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <link rel="stylesheet" href="../css/code.css">
+    <script src="../js/theme.js"></script>
+    
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar__brand">
+            <a href="../index.html">COL380 Study Guide</a>
+            <button id="theme-toggle" title="Toggle dark mode">☀</button>
+        </div>
+        <nav class="sidebar__nav">
+            <span class="nav-section-title">Course Pages</span>
+            <div class="nav-section"><a href="../index.html">Home</a></div>
+            <div class="nav-section">
+                <a href="foundations.html">1. Foundations</a>
+                <a href="foundations.html#concurrency" class="sub">Concurrency &amp; Parallelism</a>
+                <a href="foundations.html#amdahl" class="sub">Amdahl's &amp; Gustafson's Laws</a>
+                <a href="foundations.html#process-thread" class="sub">Process vs Thread</a>
+                <a href="foundations.html#cache-hierarchy" class="sub">Cache Hierarchy</a>
+                <a href="foundations.html#cache-coherence" class="sub">Cache Coherence (MESI)</a>
+                <a href="foundations.html#false-sharing" class="sub">False Sharing</a>
+            </div>
+            <div class="nav-section">
+                <a href="openmp.html" class="active">2. OpenMP</a>
+                <a href="openmp.html#fork-join" class="sub">Fork-Join Model</a>
+                <a href="openmp.html#data-sharing" class="sub">Data Sharing Clauses</a>
+                <a href="openmp.html#work-sharing" class="sub">Work-Sharing</a>
+                <a href="openmp.html#scheduling" class="sub">Scheduling</a>
+                <a href="openmp.html#synchronization" class="sub">Synchronization</a>
+                <a href="openmp.html#reduction" class="sub">Reduction</a>
+                <a href="openmp.html#tasks" class="sub">Tasks</a>
+            </div>
+            <div class="nav-section">
+                <a href="memory-models.html">3. Memory Models</a>
+                <a href="memory-models.html#sequential-consistency" class="sub">Sequential Consistency</a>
+                <a href="memory-models.html#linearizability" class="sub">Linearizability</a>
+                <a href="memory-models.html#causal-consistency" class="sub">Causal Consistency</a>
+                <a href="memory-models.html#happens-before" class="sub">Happens-Before</a>
+                <a href="memory-models.html#fences" class="sub">Memory Fences</a>
+                <a href="memory-models.html#hardware-primitives" class="sub">TAS / FAS / CAS</a>
+            </div>
+            <div class="nav-section">
+                <a href="mutual-exclusion.html">4. Mutual Exclusion</a>
+                <a href="mutual-exclusion.html#petersons" class="sub">Peterson's Algorithm</a>
+                <a href="mutual-exclusion.html#bakery" class="sub">Bakery Algorithm</a>
+                <a href="mutual-exclusion.html#lock-free" class="sub">Lock-Free / Wait-Free</a>
+            </div>
+            <div class="nav-section">
+                <a href="cuda.html">5. CUDA / GPU</a>
+                <a href="cuda.html#gpu-architecture" class="sub">GPU Architecture</a>
+                <a href="cuda.html#kernel-syntax" class="sub">Kernel Syntax</a>
+                <a href="cuda.html#memory-hierarchy" class="sub">Memory Hierarchy</a>
+                <a href="cuda.html#synchronization" class="sub">Synchronization</a>
+                <a href="cuda.html#atomics" class="sub">Atomic Operations</a>
+                <a href="cuda.html#matrix-multiply" class="sub">Matrix Multiplication</a>
+                <a href="cuda.html#streams" class="sub">CUDA Streams</a>
+            </div>
+            <div class="nav-section">
+                <a href="mpi.html">6. MPI</a>
+                <a href="mpi.html#spmd" class="sub">SPMD Model</a>
+                <a href="mpi.html#point-to-point" class="sub">Point-to-Point</a>
+                <a href="mpi.html#deadlock" class="sub">Deadlock</a>
+                <a href="mpi.html#collectives" class="sub">Collectives</a>
+                <a href="mpi.html#derived-types" class="sub">Derived Types</a>
+                <a href="mpi.html#cartesian" class="sub">Cartesian Topologies</a>
+                <a href="mpi.html#algorithms" class="sub">Parallel Algorithms</a>
+            </div>
+            <div class="nav-section">
+                <a href="parallel-algorithms.html">7. Parallel Algorithms</a>
+                <a href="parallel-algorithms.html#pram" class="sub">PRAM Model</a>
+                <a href="parallel-algorithms.html#prefix-sum" class="sub">Prefix Sum</a>
+                <a href="parallel-algorithms.html#radix-sort" class="sub">Radix Sort</a>
+                <a href="parallel-algorithms.html#bfs" class="sub">Parallel BFS</a>
+                <a href="parallel-algorithms.html#dfs" class="sub">Parallel DFS</a>
+                <a href="parallel-algorithms.html#kruskal" class="sub">Kruskal's MST</a>
+            </div>
+        </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <button class="hamburger" id="hamburger">&#9776;</button>
+    <main class="content">
+        <div class="content__inner">
+            <div class="page-header">
+                <h1>OpenMP</h1>
+                <p class="subtitle">Shared-memory parallelism for C/C++/Fortran</p>
+            </div>
+
+            <div class="quick-ref">
+                <div class="quick-ref-item"><span class="quick-ref-label">Compile</span><code>gcc -fopenmp -O2 -o name file.c</code></div>
+                <div class="quick-ref-item"><span class="quick-ref-label">Run</span><code>OMP_NUM_THREADS=4 ./name</code></div>
+                <div class="quick-ref-item"><span class="quick-ref-label">Header</span><code>#include &lt;omp.h&gt;</code></div>
+            </div>
+
+            <section id="fork-join">
+                <h2 id="fork-join">Fork-Join Model</h2>
+                <div class="diagram">Master thread
+      |
+      |   #pragma omp parallel  &lt;-- fork
+      |_________________________
+      |       |       |       |
+   thread0  thread1 thread2 thread3
+      |       |       |       |
+      |_________________________|
+      |                         &lt;-- implicit barrier (join)
+      |
+   Master continues</div>
+
+                <p>The master thread <strong>forks</strong> a team of threads at <code>#pragma omp parallel</code>. All threads execute the parallel block simultaneously. An <strong>implicit barrier</strong> at the closing brace synchronises them back.</p>
+
+                <h3>Useful runtime functions</h3>
+                <div class="snippet"><pre><code class="language-c">omp_get_num_threads()   // total threads in current team
+omp_get_thread_num()   // this thread&#x27;s ID (0 .. num_threads-1)
+omp_get_max_threads()  // max threads if no num_threads clause
+omp_get_wtime()        // wall-clock time in seconds (for timing)</code></pre></div>
+
+                <div class="code-block">
+            <div class="code-header">
+                <span><span class="code-lang">c</span><span class="code-filename">omp_parallel.c</span></span>
+                <button class="copy-btn">Copy</button>
+            </div>
+            <pre class="line-numbers"><code class="language-c">/*Introducing omp parallel */
+
+#include &lt;omp.h&gt; // required header to write OpenMP code
+#include &lt;stdio.h&gt;
+
+int main (){
+  
+  // sentinel directive_name [clause[,clause]…]
+  
+#pragma omp parallel  /* compiler directive */ //num_threads (4)
+  {
+    int tid = omp_get_thread_num(); /* Library call */
+    printf(&quot;hello world %d \n&quot;, tid);
+    
+  } // implicit barrier synchronization here!
+  return 0;
+}
+
+</code></pre>
+        </div>
+            </section>
+
+            <section id="data-sharing">
+                <h2 id="data-sharing">Data Sharing Clauses</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Clause</th><th>Scope</th><th>Initial Value</th><th>After Region</th><th>Use Case</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>shared(x)</code></td><td>All threads see same x</td><td>Outer value</td><td>Last write wins (or race)</td><td>Read-only arrays, protected counters</td></tr>
+                            <tr><td><code>private(x)</code></td><td>Each thread gets own copy</td><td><strong>Undefined</strong></td><td>Not visible outside</td><td>Loop temporaries</td></tr>
+                            <tr><td><code>firstprivate(x)</code></td><td>Each thread gets own copy</td><td>Copied from outer value</td><td>Not visible outside</td><td>Initialised thread-local state</td></tr>
+                            <tr><td><code>lastprivate(x)</code></td><td>Each thread gets own copy</td><td>Undefined</td><td>Value from last iteration assigned back</td><td>Need result of last iteration</td></tr>
+                            <tr><td><code>reduction(op:x)</code></td><td>Private copy + combine at end</td><td>Identity for op</td><td>Combined result</td><td>Sum, max, min, AND, OR</td></tr>
+                            <tr><td><code>threadprivate(x)</code></td><td>Persistent across parallel regions</td><td>Outer value (1st region)</td><td>Preserved</td><td>Thread-local globals</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>Default is <code>shared</code> for variables declared outside the parallel block. Best practice: use <code>default(none)</code> to force explicit declaration of all variables.</p>
+                <div class="snippet"><pre><code class="language-c">#pragma omp parallel default(none) shared(A, n) private(i) reduction(+:sum)</code></pre></div>
+
+                <div class="code-block">
+            <div class="code-header">
+                <span><span class="code-lang">c</span><span class="code-filename">p3_private_shared.c</span></span>
+                <button class="copy-btn">Copy</button>
+            </div>
+            <pre class="line-numbers"><code class="language-c">/*
+ * P3: Private vs Shared Variables
+ *
+ * Compute B[i] = A[i] * (i + 1) in parallel.
+ *
+ * If &#x27;temp&#x27; is shared (default in OpenMP), multiple threads write to
+ * the SAME memory location.  Thread A might compute temp = A[5]*6,
+ * then before it stores B[5], thread B overwrites temp = A[7]*8.
+ * Thread A then stores the wrong value into B[5].
+ *
+ * FIX: declare temp as private — each thread gets its OWN copy of temp
+ * on its stack.  No sharing → no race.
+ *
+ * In practice the cleanest solution is to just put temp inside the loop
+ * body (which makes it automatically private as a local variable), or
+ * simply compute B[i] = A[i] * (i+1) directly without temp.
+ *
+ * Compile: gcc -fopenmp -O2 -o p3 p3_private_shared.c
+ * Run:     ./p3
+ */
+
+#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+#define N 8
+
+int main(void) {
+    int A[N], B_wrong[N], B_correct[N];
+    for (int i = 0; i &lt; N; i++) A[i] = i + 1;
+
+    /* Expected: B[i] = A[i]*(i+1) = (i+1)*(i+1) = (i+1)^2 */
+
+    /* ------------------------------------------------------------------ */
+    /* Wrong: temp is shared — data race on writes to B_wrong             */
+    /* ------------------------------------------------------------------ */
+    int temp_shared;  /* shared across all threads (default) */
+    #pragma omp parallel for shared(temp_shared)
+    for (int i = 0; i &lt; N; i++) {
+        temp_shared = A[i] * (i + 1);  /* multiple threads fight over this */
+        B_wrong[i]  = temp_shared;
+    }
+
+    printf(&quot;Wrong (shared temp):  &quot;);
+    for (int i = 0; i &lt; N; i++) printf(&quot;%3d&quot;, B_wrong[i]);
+    printf(&quot;\n&quot;);
+
+    /* ------------------------------------------------------------------ */
+    /* Correct Method 1: private clause                                    */
+    /* ------------------------------------------------------------------ */
+    int temp_private;
+    #pragma omp parallel for private(temp_private)
+    for (int i = 0; i &lt; N; i++) {
+        temp_private = A[i] * (i + 1);  /* each thread has its own temp */
+        B_correct[i] = temp_private;
+    }
+
+    printf(&quot;Correct (private):    &quot;);
+    for (int i = 0; i &lt; N; i++) printf(&quot;%3d&quot;, B_correct[i]);
+    printf(&quot;\n&quot;);
+
+    /* ------------------------------------------------------------------ */
+    /* Correct Method 2: local variable (automatically private)           */
+    /* ------------------------------------------------------------------ */
+    #pragma omp parallel for
+    for (int i = 0; i &lt; N; i++) {
+        int t = A[i] * (i + 1);  /* local variable → private by default */
+        B_correct[i] = t;
+    }
+
+    printf(&quot;Correct (local var):  &quot;);
+    for (int i = 0; i &lt; N; i++) printf(&quot;%3d&quot;, B_correct[i]);
+    printf(&quot;\n&quot;);
+
+    printf(&quot;Expected:             &quot;);
+    for (int i = 0; i &lt; N; i++) printf(&quot;%3d&quot;, (i+1)*(i+1));
+    printf(&quot;\n&quot;);
+
+    return 0;
+}
+</code></pre>
+        </div>
+            </section>
+
+            <section id="work-sharing">
+                <h2 id="work-sharing">Work-Sharing Constructs</h2>
+                <p>Work-sharing constructs divide a parallel region&#39;s work among threads. They must be inside a <code>parallel</code> region; they do <em>not</em> create new threads.</p>
+
+                <h3><code>#pragma omp for</code></h3>
+                <div class="snippet"><pre><code class="language-c">#pragma omp parallel
+{
+    #pragma omp for  // divide loop iterations across threads
+    for (int i = 0; i &lt; N; i++)
+        A[i] = i * i;
+    // implicit barrier here unless nowait is added
+}
+
+// Shorthand (combined):
+#pragma omp parallel for
+for (int i = 0; i &lt; N; i++) A[i] = i * i;</code></pre></div>
+
+                <h3><code>#pragma omp sections</code></h3>
+                <div class="snippet"><pre><code class="language-c">#pragma omp parallel sections
+{
+    #pragma omp section
+    { do_task_A(); }   // one thread
+
+    #pragma omp section
+    { do_task_B(); }   // another thread (possibly same one if P &lt; sections)
+}</code></pre></div>
+
+                <h3><code>#pragma omp single</code> / <code>master</code></h3>
+                <div class="snippet"><pre><code class="language-c">#pragma omp parallel
+{
+    // ... parallel work ...
+
+    #pragma omp single   // only ONE thread executes; others wait at implicit barrier
+    { printf(&quot;checkpoint\n&quot;); }
+
+    #pragma omp master   // only the MASTER thread executes; NO implicit barrier
+    { init_something(); }
+}</code></pre></div>
+
+                <h3>Matrix-Vector Multiply</h3>
+                <div class="code-block">
+            <div class="code-header">
+                <span><span class="code-lang">c</span><span class="code-filename">p4_matrix_vector.c</span></span>
+                <button class="copy-btn">Copy</button>
+            </div>
+            <pre class="line-numbers"><code class="language-c">/*
+ * P4: Matrix-Vector Multiplication
+ *
+ * Compute y[i] = sum_j A[i][j] * x[j]  for i in [0, N)
+ *
+ * PARALLELISATION STRATEGY:
+ *   The outer loop over i is independent: y[i] does not depend on y[i&#x27;].
+ *   We parallelise across rows — each thread computes a different y[i].
+ *   The inner loop over j must NOT be parallelised without a reduction
+ *   because it writes to a single y[i]; since i is unique to each thread
+ *   this is naturally safe here.
+ *
+ * &#x27;schedule(static)&#x27; divides the N rows evenly across threads at compile
+ * time, which is optimal when every row has the same cost (M multiplications).
+ *
+ * Compile: gcc -fopenmp -O2 -o p4 p4_matrix_vector.c
+ * Run:     ./p4
+ */
+
+#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+#define N 6
+#define M 6
+
+int main(void) {
+    /* A[N][M], x[M], y[N] */
+    double A[N][M], x[M], y[N];
+
+    /* Initialise: A[i][j] = i*M+j+1, x[j] = 1 → y[i] = sum of row i */
+    for (int i = 0; i &lt; N; i++)
+        for (int j = 0; j &lt; M; j++)
+            A[i][j] = (double)(i * M + j + 1);
+    for (int j = 0; j &lt; M; j++) x[j] = 1.0;
+
+    /* Parallel matrix-vector multiply */
+    #pragma omp parallel for schedule(static)
+    for (int i = 0; i &lt; N; i++) {
+        double sum = 0.0;   /* local variable → private automatically */
+        for (int j = 0; j &lt; M; j++)
+            sum += A[i][j] * x[j];
+        y[i] = sum;
+    }
+
+    printf(&quot;y = A * x  (x = all-ones, so y[i] = sum of row i):\n&quot;);
+    for (int i = 0; i &lt; N; i++) {
+        /* Expected: y[i] = sum_{j=0}^{M-1} (i*M+j+1) = M*(i*M+1) + M*(M-1)/2 */
+        double expected = 0.0;
+        for (int j = 0; j &lt; M; j++) expected += A[i][j];
+        printf(&quot;  y[%d] = %.0f  (expected %.0f)\n&quot;, i, y[i], expected);
+    }
+
+    return 0;
+}
+</code></pre>
+        </div>
+
+                <h3>Parallel Sum (4 methods)</h3>
+                <div class="code-block">
+            <div class="code-header">
+                <span><span class="code-lang">c</span><span class="code-filename">p2_parallel_sum.c</span></span>
+                <button class="copy-btn">Copy</button>
+            </div>
+            <pre class="line-numbers"><code class="language-c">/*
+ * P2: Parallel Sum — Race Condition Demo and Fixes
+ *
+ * Compute the sum of array A[N] using OpenMP.
+ *
+ * METHOD 1: No synchronisation → WRONG (race condition)
+ *   Multiple threads read-modify-write &#x27;sum&#x27; simultaneously.
+ *   The += is not atomic: it reads, adds, writes.  Two threads can both
+ *   read the same old value, compute independently, and one overwrites
+ *   the other&#x27;s update — you lose additions.
+ *
+ * METHOD 2: #pragma omp critical → CORRECT but slow
+ *   Only one thread can be in the critical section at a time.  This
+ *   serialises all updates, eliminating the race, but loses parallelism.
+ *
+ * METHOD 3: #pragma omp atomic → CORRECT, faster for simple ops
+ *   A single +=  on a scalar is hardware-atomically supported (on x86,
+ *   LOCK ADD instruction).  Cheaper than a full critical section.
+ *
+ * METHOD 4: reduction(+:sum) → CORRECT and FAST
+ *   Each thread gets a private copy, adds to it, then the compiler
+ *   generates an efficient reduction tree at the end.  Best option.
+ *
+ * Compile: gcc -fopenmp -O2 -o p2 p2_parallel_sum.c
+ * Run:     ./p2
+ */
+
+#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+#define N 1000000
+
+int main(void) {
+    int *A = (int *)malloc(N * sizeof(int));
+    for (int i = 0; i &lt; N; i++) A[i] = 1;  /* sum should = N */
+
+    long long expected = (long long)N;
+
+    /* ------------------------------------------------------------------ */
+    /* Method 1: No sync — data race, almost certainly wrong              */
+    /* ------------------------------------------------------------------ */
+    long long sum_race = 0;
+    #pragma omp parallel for
+    for (int i = 0; i &lt; N; i++)
+        sum_race += A[i];  /* RACE CONDITION: unsynchronised read-modify-write */
+    printf(&quot;No sync:   sum = %lld  (expected %lld)  %s\n&quot;,
+           sum_race, expected, sum_race == expected ? &quot;OK&quot; : &quot;WRONG!&quot;);
+
+    /* ------------------------------------------------------------------ */
+    /* Method 2: critical section — correct, but serialised               */
+    /* ------------------------------------------------------------------ */
+    long long sum_crit = 0;
+    #pragma omp parallel for
+    for (int i = 0; i &lt; N; i++) {
+        #pragma omp critical
+        sum_crit += A[i];
+    }
+    printf(&quot;critical:  sum = %lld  (expected %lld)  %s\n&quot;,
+           sum_crit, expected, sum_crit == expected ? &quot;OK&quot; : &quot;WRONG!&quot;);
+
+    /* ------------------------------------------------------------------ */
+    /* Method 3: atomic — correct for simple scalar +=                    */
+    /* ------------------------------------------------------------------ */
+    long long sum_atom = 0;
+    #pragma omp parallel for
+    for (int i = 0; i &lt; N; i++) {
+        #pragma omp atomic
+        sum_atom += A[i];
+    }
+    printf(&quot;atomic:    sum = %lld  (expected %lld)  %s\n&quot;,
+           sum_atom, expected, sum_atom == expected ? &quot;OK&quot; : &quot;WRONG!&quot;);
+
+    /* ------------------------------------------------------------------ */
+    /* Method 4: reduction — correct AND parallel, best choice            */
+    /* ------------------------------------------------------------------ */
+    long long sum_red = 0;
+    #pragma omp parallel for reduction(+:sum_red)
+    for (int i = 0; i &lt; N; i++)
+        sum_red += A[i];
+    printf(&quot;reduction: sum = %lld  (expected %lld)  %s\n&quot;,
+           sum_red, expected, sum_red == expected ? &quot;OK&quot; : &quot;WRONG!&quot;);
+
+    free(A);
+    return 0;
+}
+</code></pre>
+        </div>
+            </section>
+
+            <section id="scheduling">
+                <h2 id="scheduling">Scheduling</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Schedule</th><th>How it works</th><th>Best for</th><th>Overhead</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>static</code></td><td>Iterations divided into chunks of N/T upfront, assigned round-robin</td><td>Uniform workload per iteration</td><td>Zero (no runtime decisions)</td></tr>
+                            <tr><td><code>static,K</code></td><td>Chunks of exactly K iterations, assigned round-robin</td><td>Uniform, want predictable assignment</td><td>Very low</td></tr>
+                            <tr><td><code>dynamic</code></td><td>Threads grab next chunk at runtime when free</td><td>Uneven/unpredictable workload</td><td>Higher (runtime scheduling)</td></tr>
+                            <tr><td><code>dynamic,K</code></td><td>Chunks of K (default K=1) grabbed dynamically</td><td>Fine-grained load balancing</td><td>Medium</td></tr>
+                            <tr><td><code>guided</code></td><td>Starts with large chunks, shrinks exponentially</td><td>Uneven workload, minimize overhead</td><td>Medium-low</td></tr>
+                            <tr><td><code>runtime</code></td><td>Set by <code>OMP_SCHEDULE</code> env var</td><td>Tuning without recompile</td><td>Varies</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="code-block">
+            <div class="code-header">
+                <span><span class="code-lang">c</span><span class="code-filename">p5_scheduling.c</span></span>
+                <button class="copy-btn">Copy</button>
+            </div>
+            <pre class="line-numbers"><code class="language-c">/*
+ * P5: Scheduling Comparison
+ *
+ * Compute S = sum_{i=1}^{N} i*i  using three scheduling strategies.
+ * Measure wall-clock time for each with omp_get_wtime().
+ *
+ * WHY does scheduling matter here?
+ *   The workload per iteration is UNIFORM (one multiplication).
+ *   For uniform workloads, static scheduling is ideal — no overhead.
+ *   For non-uniform workloads (e.g., computing primes), dynamic is better
+ *   because it rebalances work at runtime.
+ *
+ * SCHEDULING STRATEGIES:
+ *
+ *   static    — iterations divided into chunks of size N/T, assigned to
+ *                threads at compile time.  Zero runtime overhead.
+ *                Best when work-per-iteration is uniform.
+ *
+ *   dynamic   — iterations assigned one by one (or in small chunks)
+ *                at runtime; threads grab the next chunk when free.
+ *                Good for uneven workloads.  Has scheduling overhead.
+ *
+ *   guided    — like dynamic but starts with large chunks that shrink
+ *                exponentially.  Reduces overhead vs dynamic while still
+ *                load-balancing.
+ *
+ * Compile: gcc -fopenmp -O2 -o p5 p5_scheduling.c
+ * Run:     ./p5
+ */
+
+#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+
+#define N 100000LL
+
+int main(void) {
+    long long S;
+    double t0, t1;
+
+    /* Static scheduling */
+    S = 0; t0 = omp_get_wtime();
+    #pragma omp parallel for reduction(+:S) schedule(static)
+    for (long long i = 1; i &lt;= N; i++)
+        S += i * i;
+    t1 = omp_get_wtime();
+    printf(&quot;static:  S = %lld  time = %.4f s\n&quot;, S, t1 - t0);
+
+    /* Dynamic scheduling (chunk size 1000) */
+    S = 0; t0 = omp_get_wtime();
+    #pragma omp parallel for reduction(+:S) schedule(dynamic, 1000)
+    for (long long i = 1; i &lt;= N; i++)
+        S += i * i;
+    t1 = omp_get_wtime();
+    printf(&quot;dynamic: S = %lld  time = %.4f s\n&quot;, S, t1 - t0);
+
+    /* Guided scheduling */
+    S = 0; t0 = omp_get_wtime();
+    #pragma omp parallel for reduction(+:S) schedule(guided)
+    for (long long i = 1; i &lt;= N; i++)
+        S += i * i;
+    t1 = omp_get_wtime();
+    printf(&quot;guided:  S = %lld  time = %.4f s\n&quot;, S, t1 - t0);
+
+    /* Expected: S = N*(N+1)*(2N+1)/6  (sum of squares formula) */
+    long long expected = N * (N + 1) * (2 * N + 1) / 6;
+    printf(&quot;Expected (formula): %lld\n&quot;, expected);
+
+    return 0;
+}
+</code></pre>
+        </div>
+            </section>
+
+            <section id="synchronization">
+                <h2 id="synchronization">Synchronization</h2>
+
+                <h3>Barrier</h3>
+                <div class="snippet"><pre><code class="language-c">#pragma omp barrier   // all threads STOP here until every thread arrives</code></pre></div>
+                <p>An implicit barrier exists at the end of every work-sharing construct (<code>for</code>, <code>sections</code>, <code>single</code>) unless <code>nowait</code> is specified.</p>
+
+                <h3>Critical Section</h3>
+                <div class="snippet"><pre><code class="language-c">#pragma omp critical          // unnamed: only one thread in any critical section at a time
+{ sum += val; }
+
+#pragma omp critical(update_sum)  // named: multiple named sections can run concurrently
+{ sum += val; }</code></pre></div>
+
+                <h3>Atomic</h3>
+                <div class="snippet"><pre><code class="language-c">#pragma omp atomic            // hardware-atomic update of a single scalar
+x += 1;
+
+// Supported forms: x op= expr; x++; x--; ++x; --x;
+// op in: + - * / &amp; | ^ &amp;lt;&amp;lt; &amp;gt;&amp;gt;
+// Does NOT protect complex expressions — use critical for those.</code></pre></div>
+
+                <h3>Flush</h3>
+                <div class="snippet"><pre><code class="language-c">#pragma omp flush           // forces all threads to have a consistent view of memory
+#pragma omp flush(x)       // flush only x (x must be a named variable)
+// Rarely needed in practice — implicit flush occurs at barriers, locks, atomic.</code></pre></div>
+
+                <div class="code-block">
+            <div class="code-header">
+                <span><span class="code-lang">c</span><span class="code-filename">p6_barrier.c</span></span>
+                <button class="copy-btn">Copy</button>
+            </div>
+            <pre class="line-numbers"><code class="language-c">/*
+ * P6: Barrier Synchronisation
+ *
+ * Compute A[i] = i*i, then B[i] = A[i] + A[i-1]  (for i &gt;= 1).
+ *
+ * DEPENDENCY: B[i] depends on A[i] AND A[i-1].
+ * If we compute A and B in the same parallel loop without a barrier,
+ * thread computing B[5] may read A[4] before another thread has finished
+ * writing A[4] — so B[5] gets a stale (zero-initialised) value.
+ *
+ * FIX: use a barrier between the A-computation loop and the B-computation loop.
+ * #pragma omp barrier means: every thread STOPS here until ALL threads have
+ * reached this point.  Only then does any thread proceed past it.
+ *
+ * NOTE: A barrier is implicit at the end of a parallel for.  So using
+ * two separate parallel-for regions (without nowait) also works.
+ * The explicit barrier here is to show you can also use one parallel
+ * region with manual synchronisation.
+ *
+ * Compile: gcc -fopenmp -O2 -o p6 p6_barrier.c
+ * Run:     ./p6
+ */
+
+#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+#define N 8
+
+int main(void) {
+    int A[N], B_wrong[N], B_correct[N];
+    memset(A, 0, sizeof(A));
+    memset(B_wrong, 0, sizeof(B_wrong));
+    memset(B_correct, 0, sizeof(B_correct));
+
+    /* ------------------------------------------------------------------ */
+    /* Wrong: no barrier — B may read un-initialised A values             */
+    /* ------------------------------------------------------------------ */
+    #pragma omp parallel num_threads(4)
+    {
+        #pragma omp for nowait  /* nowait removes the implicit barrier */
+        for (int i = 0; i &lt; N; i++)
+            A[i] = i * i;
+
+        /* NO barrier here — threads race to compute B before A is ready */
+
+        #pragma omp for
+        for (int i = 1; i &lt; N; i++)
+            B_wrong[i] = A[i] + A[i-1];  /* may read stale A values */
+    }
+
+    printf(&quot;Wrong (no barrier): B = &quot;);
+    for (int i = 0; i &lt; N; i++) printf(&quot;%3d&quot;, B_wrong[i]);
+    printf(&quot;\n&quot;);
+
+    /* ------------------------------------------------------------------ */
+    /* Correct: explicit barrier after computing A                        */
+    /* ------------------------------------------------------------------ */
+    memset(A, 0, sizeof(A));
+    #pragma omp parallel num_threads(4)
+    {
+        #pragma omp for nowait
+        for (int i = 0; i &lt; N; i++)
+            A[i] = i * i;
+
+        #pragma omp barrier   /* &lt;-- all threads wait here until A is fully written */
+
+        #pragma omp for
+        for (int i = 1; i &lt; N; i++)
+            B_correct[i] = A[i] + A[i-1];
+    }
+
+    printf(&quot;Correct (barrier):  B = &quot;);
+    for (int i = 0; i &lt; N; i++) printf(&quot;%3d&quot;, B_correct[i]);
+    printf(&quot;\n&quot;);
+
+    /* Expected: B[i] = i^2 + (i-1)^2 */
+    printf(&quot;Expected:           B = &quot;);
+    printf(&quot;  0&quot;);
+    for (int i = 1; i &lt; N; i++) printf(&quot;%3d&quot;, i*i + (i-1)*(i-1));
+    printf(&quot;\n&quot;);
+
+    return 0;
+}
+</code></pre>
+        </div>
+                <div class="code-block">
+            <div class="code-header">
+                <span><span class="code-lang">c</span><span class="code-filename">p7_critical_atomic.c</span></span>
+                <button class="copy-btn">Copy</button>
+            </div>
+            <pre class="line-numbers"><code class="language-c">/*
+ * P7: Critical vs Atomic Performance
+ *
+ * Compute the count of 1s added N times.  Three approaches compared:
+ *   1. No sync  — fast but WRONG (data race on count)
+ *   2. critical — correct but slow (full mutual-exclusion lock)
+ *   3. atomic   — correct and fast (hardware lock instruction)
+ *
+ * KEY INSIGHT:
+ *   &#x27;critical&#x27; protects an arbitrary block of code using a mutex.
+ *   Only one thread runs the critical section at a time — even if the
+ *   operation would be atomic on hardware, OpenMP doesn&#x27;t know that.
+ *
+ *   &#x27;atomic&#x27; tells the compiler &quot;this single statement can be done
+ *   atomically by the hardware&quot; — on x86 it emits LOCK XADD or similar.
+ *   It is faster than critical because:
+ *     - No mutex acquire/release overhead
+ *     - Hardware can pipeline atomic ops more efficiently
+ *
+ *   &#x27;atomic&#x27; only works for simple scalar updates:
+ *     x &lt;op&gt;= expr;  /  x++;  /  x--;
+ *   For complex updates, use &#x27;critical&#x27;.
+ *
+ * Compile: gcc -fopenmp -O2 -o p7 p7_critical_atomic.c
+ * Run:     ./p7
+ */
+
+#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+
+#define N 10000000
+
+int main(void) {
+    long long count;
+    double t0, t1;
+
+    /* ------------------------------------------------------------------ */
+    /* No sync                                                             */
+    /* ------------------------------------------------------------------ */
+    count = 0; t0 = omp_get_wtime();
+    #pragma omp parallel for
+    for (int i = 0; i &lt; N; i++)
+        count += 1;     /* DATA RACE */
+    t1 = omp_get_wtime();
+    printf(&quot;No sync:  count = %8lld (expected %d)  time = %.4f s\n&quot;,
+           count, N, t1 - t0);
+
+    /* ------------------------------------------------------------------ */
+    /* Critical section                                                    */
+    /* ------------------------------------------------------------------ */
+    count = 0; t0 = omp_get_wtime();
+    #pragma omp parallel for
+    for (int i = 0; i &lt; N; i++) {
+        #pragma omp critical
+        count += 1;
+    }
+    t1 = omp_get_wtime();
+    printf(&quot;critical: count = %8lld (expected %d)  time = %.4f s\n&quot;,
+           count, N, t1 - t0);
+
+    /* ------------------------------------------------------------------ */
+    /* Atomic                                                              */
+    /* ------------------------------------------------------------------ */
+    count = 0; t0 = omp_get_wtime();
+    #pragma omp parallel for
+    for (int i = 0; i &lt; N; i++) {
+        #pragma omp atomic
+        count += 1;
+    }
+    t1 = omp_get_wtime();
+    printf(&quot;atomic:   count = %8lld (expected %d)  time = %.4f s\n&quot;,
+           count, N, t1 - t0);
+
+    /* ------------------------------------------------------------------ */
+    /* Reduction (fastest — for context)                                  */
+    /* ------------------------------------------------------------------ */
+    count = 0; t0 = omp_get_wtime();
+    #pragma omp parallel for reduction(+:count)
+    for (int i = 0; i &lt; N; i++)
+        count += 1;
+    t1 = omp_get_wtime();
+    printf(&quot;reduction:count = %8lld (expected %d)  time = %.4f s\n&quot;,
+           count, N, t1 - t0);
+
+    return 0;
+}
+</code></pre>
+        </div>
+
+                <div class="gotchas">
+                    <h3>Common Mistakes</h3>
+                    <ul>
+                        <li><code>atomic</code> only applies to a single statement &mdash; you cannot protect compound expressions with it; use <code>critical</code>.</li>
+                        <li>Using <code>nowait</code> on one <code>for</code> and then depending on its results in a second <code>for</code> without a barrier is a data race.</li>
+                        <li>Two differently-named <code>critical</code> sections can run concurrently &mdash; they only block threads entering the <em>same-named</em> section.</li>
+                        <li>Locks (<code>omp_lock_t</code>) are more flexible but easy to deadlock; prefer <code>critical</code> or <code>reduction</code> when possible.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="reduction">
+                <h2 id="reduction">Reduction</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Operator</th><th>Identity element</th><th>Example</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>+</code></td><td>0</td><td>Sum of array</td></tr>
+                            <tr><td><code>*</code></td><td>1</td><td>Product of array</td></tr>
+                            <tr><td><code>max</code></td><td><code>INT_MIN</code> / <code>-FLT_MAX</code></td><td>Maximum value</td></tr>
+                            <tr><td><code>min</code></td><td><code>INT_MAX</code> / <code>FLT_MAX</code></td><td>Minimum value</td></tr>
+                            <tr><td><code>&amp;</code></td><td>~0 (all 1s)</td><td>Bitwise AND of array</td></tr>
+                            <tr><td><code>|</code></td><td>0</td><td>Bitwise OR of array</td></tr>
+                            <tr><td><code>^</code></td><td>0</td><td>Bitwise XOR of array</td></tr>
+                            <tr><td><code>&amp;&amp;</code></td><td>1 (true)</td><td>Logical AND</td></tr>
+                            <tr><td><code>||</code></td><td>0 (false)</td><td>Logical OR</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Multiple reductions in one clause: <code>reduction(+:sum) reduction(max:mx)</code></p>
+                <div class="code-block">
+            <div class="code-header">
+                <span><span class="code-lang">c</span><span class="code-filename">p8_reduction.c</span></span>
+                <button class="copy-btn">Copy</button>
+            </div>
+            <pre class="line-numbers"><code class="language-c">/*
+ * P8: Parallel Reduction — sum, max, min, bitwise AND
+ *
+ * OpenMP&#x27;s reduction clause handles all common operations.
+ * The compiler generates:
+ *   1. A private copy of the variable for each thread, initialised to
+ *      the identity element for that operation (0 for +, INT_MIN for max, etc.)
+ *   2. Each thread updates its private copy independently.
+ *   3. At the end of the parallel region, all private copies are combined
+ *      using the specified operator.
+ *
+ * Supported operators: +, -, *, &amp;, |, ^, &amp;&amp;, ||, min, max
+ *
+ * Compile: gcc -fopenmp -O2 -o p8 p8_reduction.c
+ * Run:     ./p8
+ */
+
+#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+#define N 10
+
+int main(void) {
+    int A[N];
+    for (int i = 0; i &lt; N; i++) A[i] = i + 1;  /* A = [1, 2, ..., 10] */
+
+    long long sum = 0;
+    int mx  = INT_MIN;
+    int mn  = INT_MAX;
+    int and_val = ~0;   /* identity for AND: all-ones */
+
+    #pragma omp parallel for \
+        reduction(+:sum) \
+        reduction(max:mx) \
+        reduction(min:mn) \
+        reduction(&amp;:and_val)
+    for (int i = 0; i &lt; N; i++) {
+        sum     += A[i];
+        mx       = (A[i] &gt; mx) ? A[i] : mx;
+        mn       = (A[i] &lt; mn) ? A[i] : mn;
+        and_val &amp;= A[i];
+    }
+
+    printf(&quot;Array A: 1 through %d\n&quot;, N);
+    printf(&quot;sum      = %lld  (expected %d)\n&quot;, sum, N*(N+1)/2);
+    printf(&quot;max      = %d    (expected %d)\n&quot;, mx, N);
+    printf(&quot;min      = %d    (expected 1)\n&quot;,  mn);
+
+    /* AND of 1..10 in binary:
+     *  1=0001, 2=0010, 4=0100, 8=1000, ...
+     *  Any even number makes bit 0 zero → result &amp; ~1 from bit patterns.
+     *  Let&#x27;s just print it: */
+    printf(&quot;bitwise &amp; = %d  (1&amp;2&amp;3&amp;...&amp;10 = 0)\n&quot;, and_val);
+
+    return 0;
+}
+</code></pre>
+        </div>
+            </section>
+
+            <section id="tasks">
+                <h2 id="tasks">Tasks</h2>
+                <p>Tasks allow parallelism over irregular, recursive, or pointer-chasing structures (like linked lists or recursion trees) that cannot be expressed with <code>parallel for</code>.</p>
+
+                <h3>Key directives</h3>
+                <div class="snippet"><pre><code class="language-c">#pragma omp task [clauses]     // create a task; current thread may or may not execute it
+    { work(); }
+
+#pragma omp taskwait           // current thread waits for all CHILD tasks it created
+
+#pragma omp taskgroup          // wait for ALL tasks in the group (including nested)
+{ ... }
+
+// Useful clauses:
+//   firstprivate(x)   — task gets a copy of x with its current value (DEFAULT for tasks)
+//   shared(x)         — task accesses the outer x (need explicit synchronisation)
+//   depend(in:x)      — task depends on x (for task DAG scheduling)
+//   if(cond)          — create task only if cond is true (inline otherwise)</code></pre></div>
+
+                <div class="info-box">
+                    <p><strong>Important:</strong> In task context, <code>firstprivate</code> is the <em>default</em> for variables declared outside the task but inside the enclosing parallel region. This differs from <code>parallel for</code> where the default is <code>shared</code>.</p>
+                </div>
+
+                <h3>Cutoff threshold</h3>
+                <p>Creating a task has overhead (~1&ndash;5 &micro;s). For small subproblems (e.g., Fibonacci n&lt;20), the overhead exceeds the speedup. Always use a cutoff to switch to sequential execution below a threshold.</p>
+
+                <div class="code-block">
+            <div class="code-header">
+                <span><span class="code-lang">c</span><span class="code-filename">p9_fibonacci.c</span></span>
+                <button class="copy-btn">Copy</button>
+            </div>
+            <pre class="line-numbers"><code class="language-c">/*
+ * P9: Task-Parallel Fibonacci with OpenMP Tasks
+ *
+ * fib(n) = fib(n-1) + fib(n-2)
+ *
+ * This is naturally recursive — we can compute fib(n-1) and fib(n-2)
+ * in PARALLEL because they are independent.  OpenMP tasks allow us to
+ * create units of work that any thread can pick up and execute.
+ *
+ * HOW TASKS WORK:
+ *   #pragma omp task         — creates a task and adds it to the task pool.
+ *                              The current thread may or may not execute it.
+ *   #pragma omp taskwait     — current thread waits until ALL child tasks
+ *                              it created have completed.
+ *
+ * CUTOFF THRESHOLD:
+ *   Creating a task has overhead (~microseconds).  For small n, the overhead
+ *   exceeds the speedup.  We use a CUTOFF: if n &lt;= CUTOFF, compute sequentially.
+ *   Typical cutoff: 20–25 for Fibonacci.
+ *
+ * WARNING: Naive recursive Fibonacci is exponential — this demos task parallelism
+ * but is not an efficient algorithm.  For large n use dynamic programming.
+ *
+ * Compile: gcc -fopenmp -O2 -o p9 p9_fibonacci.c
+ * Run:     ./p9
+ */
+
+#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+
+#define CUTOFF 20
+
+static long long fib_seq(int n) {
+    if (n &lt;= 1) return n;
+    return fib_seq(n-1) + fib_seq(n-2);
+}
+
+static long long fib_task(int n) {
+    if (n &lt;= CUTOFF)
+        return fib_seq(n);  /* below cutoff: sequential is cheaper */
+
+    long long x, y;
+
+    /* Create a task for fib(n-1) */
+    #pragma omp task shared(x)
+    x = fib_task(n - 1);
+
+    /* Current thread computes fib(n-2) while the task may run concurrently */
+    #pragma omp task shared(y)
+    y = fib_task(n - 2);
+
+    /* Wait for both tasks to complete before we can return x + y */
+    #pragma omp taskwait
+
+    return x + y;
+}
+
+int main(void) {
+    int n = 30;
+    double t0, t1;
+
+    /* Sequential timing */
+    t0 = omp_get_wtime();
+    long long result_seq = fib_seq(n);
+    t1 = omp_get_wtime();
+    printf(&quot;Sequential: fib(%d) = %lld  time = %.4f s\n&quot;, n, result_seq, t1-t0);
+
+    /* Task-parallel timing */
+    long long result_par;
+    t0 = omp_get_wtime();
+
+    /* We need a &#x27;single&#x27; directive so only ONE thread calls fib_task initially,
+     * but we stay in a &#x27;parallel&#x27; region so other threads can steal tasks. */
+    #pragma omp parallel
+    {
+        #pragma omp single
+        result_par = fib_task(n);
+    }
+
+    t1 = omp_get_wtime();
+    printf(&quot;OMP Tasks:  fib(%d) = %lld  time = %.4f s\n&quot;, n, result_par, t1-t0);
+
+    if (result_seq == result_par)
+        printf(&quot;Results match.\n&quot;);
+
+    return 0;
+}
+</code></pre>
+        </div>
+                <div class="code-block">
+            <div class="code-header">
+                <span><span class="code-lang">c</span><span class="code-filename">p10_linked_list.c</span></span>
+                <button class="copy-btn">Copy</button>
+            </div>
+            <pre class="line-numbers"><code class="language-c">/*
+ * P10: Linked List Task Parallelism
+ *
+ * Compute the sum of values in a linked list using OpenMP tasks.
+ *
+ * WHY IS A LINKED LIST HARD TO PARALLELISE?
+ *   Arrays have random access — we can split by index.
+ *   Linked lists must be traversed sequentially to find each node.
+ *   We cannot use a parallel-for loop (no index arithmetic).
+ *
+ * SOLUTION: Use tasks.
+ *   One thread traverses the list.  For each node it creates a task that
+ *   computes that node&#x27;s contribution.  Other threads execute these tasks
+ *   concurrently.  A reduction accumulates the partial sums.
+ *
+ * NOTE: The reduction in a task context requires careful handling.
+ *   Here we use an atomic update of a shared &#x27;total&#x27; because tasks
+ *   cannot directly use the reduction clause on a variable from the
+ *   enclosing scope in all OpenMP versions.
+ *
+ * Compile: gcc -fopenmp -O2 -o p10 p10_linked_list.c
+ * Run:     ./p10
+ */
+
+#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+
+/* Build a linked list 1 -&gt; 2 -&gt; 3 -&gt; ... -&gt; n */
+static Node *build_list(int n) {
+    Node *head = NULL, *tail = NULL;
+    for (int i = 1; i &lt;= n; i++) {
+        Node *node = (Node *)malloc(sizeof(Node));
+        node-&gt;value = i;
+        node-&gt;next  = NULL;
+        if (tail) tail-&gt;next = node;
+        else      head = node;
+        tail = node;
+    }
+    return head;
+}
+
+static void free_list(Node *head) {
+    while (head) {
+        Node *tmp = head-&gt;next;
+        free(head);
+        head = tmp;
+    }
+}
+
+int main(void) {
+    int n = 100;
+    Node *head = build_list(n);
+    long long total = 0;
+
+    /*
+     * Pattern:
+     *   - parallel region with a single thread doing the traversal
+     *   - each node spawns a task
+     *   - tasks execute on any thread from the pool
+     *   - atomic ensures safe accumulation
+     */
+    #pragma omp parallel
+    {
+        #pragma omp single  /* only ONE thread traverses; others are task-workers */
+        {
+            for (Node *p = head; p != NULL; p = p-&gt;next) {
+                Node *node = p; /* capture for the task closure */
+                #pragma omp task firstprivate(node)
+                {
+                    /* This task runs on any available thread */
+                    #pragma omp atomic
+                    total += node-&gt;value;
+                }
+            }
+        } /* implicit taskwait at end of single */
+    }
+
+    long long expected = (long long)n * (n + 1) / 2;
+    printf(&quot;Sum of list 1..%d = %lld  (expected %lld)  %s\n&quot;,
+           n, total, expected, total == expected ? &quot;OK&quot; : &quot;WRONG!&quot;);
+
+    free_list(head);
+    return 0;
+}
+</code></pre>
+        </div>
+
+                <div class="gotchas">
+                    <h3>Common Mistakes</h3>
+                    <ul>
+                        <li>Forgetting <code>taskwait</code> before using results of spawned tasks &mdash; you&#39;ll read the unwritten value.</li>
+                        <li>Tasks created inside <code>single</code> are visible to the whole thread team for stealing, which is the intended pattern.</li>
+                        <li>Without a cutoff, recursive task trees explode: fib(40) would create over 10&sup9; tasks.</li>
+                        <li><code>#pragma omp parallel single</code> is wrong &mdash; you need a parallel region containing a single region.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cuda.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/toc.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+/* ── CSS Custom Properties — Light Mode (default) ──────────────────────── */
+:root {
+    color-scheme: light;
+    --bg-page:        #f8f9fa;
+    --bg-content:     #ffffff;
+    --bg-code:        #f4f5f7;
+    --text-primary:   #1a1a2e;
+    --text-muted:     #6b7280;
+    --accent:         #4f46e5;
+    --accent-alt:     #7c3aed;
+    --accent-light:   #ede9fe;
+    --border:         #e5e7eb;
+    --code-inline-bg: #eff0f5;
+    --gotcha-bg:      #fffbeb;
+    --shadow-sm:      0 1px 3px rgba(0,0,0,.08);
+    --shadow-md:      0 4px 16px rgba(0,0,0,.1);
+}
+
+/* ── Dark Mode ─────────────────────────────────────────────────────────── */
+[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-page:        #0f1117;
+    --bg-content:     #161b27;
+    --bg-code:        #1e2230;
+    --text-primary:   #e2e8f0;
+    --text-muted:     #94a3b8;
+    --accent:         #818cf8;
+    --accent-alt:     #a78bfa;
+    --accent-light:   #1e1b4b;
+    --border:         #2d3748;
+    --code-inline-bg: #252d3d;
+    --gotcha-bg:      #1c1500;
+    --shadow-sm:      0 1px 3px rgba(0,0,0,.3);
+    --shadow-md:      0 4px 16px rgba(0,0,0,.4);
+}
+
+/* ── Theme Toggle Button ───────────────────────────────────────────────── */
+#theme-toggle {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #e2e8f0;
+    border-radius: 6px;
+    padding: 0.3rem 0.6rem;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    transition: background 0.15s;
+}
+
+#theme-toggle:hover {
+    background: rgba(255,255,255,0.12);
+}

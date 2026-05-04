@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foundations &mdash; COL380 Study Guide</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <link rel="stylesheet" href="../css/code.css">
+    <script src="../js/theme.js"></script>
+    
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar__brand">
+            <a href="../index.html">COL380 Study Guide</a>
+            <button id="theme-toggle" title="Toggle dark mode">&#9728;</button>
+        </div>
+        <nav class="sidebar__nav">
+            <span class="nav-section-title">Course Pages</span>
+            <div class="nav-section"><a href="../index.html">Home</a></div>
+            <div class="nav-section">
+                <a href="foundations.html" class="active">1. Foundations</a>
+                <a href="foundations.html#concurrency" class="sub">Concurrency &amp; Parallelism</a>
+                <a href="foundations.html#amdahl" class="sub">Amdahl's &amp; Gustafson's Laws</a>
+                <a href="foundations.html#performance-metrics" class="sub">Performance Metrics &amp; PRAM</a>
+                <a href="foundations.html#process-thread" class="sub">Process vs Thread</a>
+                <a href="foundations.html#cache-hierarchy" class="sub">Cache Hierarchy</a>
+                <a href="foundations.html#cache-coherence" class="sub">Cache Coherence (MESI)</a>
+                <a href="foundations.html#false-sharing" class="sub">False Sharing</a>
+            </div>
+            <div class="nav-section">
+                <a href="openmp.html">2. OpenMP</a>
+                <a href="openmp.html#fork-join" class="sub">Fork-Join Model</a>
+                <a href="openmp.html#data-sharing" class="sub">Data Sharing Clauses</a>
+                <a href="openmp.html#work-sharing" class="sub">Work-Sharing</a>
+                <a href="openmp.html#scheduling" class="sub">Scheduling</a>
+                <a href="openmp.html#synchronization" class="sub">Synchronization</a>
+                <a href="openmp.html#reduction" class="sub">Reduction</a>
+                <a href="openmp.html#tasks" class="sub">Tasks</a>
+            </div>
+            <div class="nav-section">
+                <a href="memory-models.html">3. Memory Models</a>
+                <a href="memory-models.html#sequential-consistency" class="sub">Sequential Consistency</a>
+                <a href="memory-models.html#linearizability" class="sub">Linearizability</a>
+                <a href="memory-models.html#causal-consistency" class="sub">Causal Consistency</a>
+                <a href="memory-models.html#happens-before" class="sub">Happens-Before</a>
+                <a href="memory-models.html#fences" class="sub">Memory Fences</a>
+                <a href="memory-models.html#hardware-primitives" class="sub">TAS / FAS / CAS</a>
+            </div>
+            <div class="nav-section">
+                <a href="mutual-exclusion.html">4. Mutual Exclusion</a>
+                <a href="mutual-exclusion.html#petersons" class="sub">Peterson's Algorithm</a>
+                <a href="mutual-exclusion.html#bakery" class="sub">Bakery Algorithm</a>
+                <a href="mutual-exclusion.html#lock-free" class="sub">Lock-Free / Wait-Free</a>
+            </div>
+            <div class="nav-section">
+                <a href="cuda.html">5. CUDA / GPU</a>
+                <a href="cuda.html#gpu-architecture" class="sub">GPU Architecture</a>
+                <a href="cuda.html#kernel-syntax" class="sub">Kernel Syntax</a>
+                <a href="cuda.html#memory-hierarchy" class="sub">Memory Hierarchy</a>
+                <a href="cuda.html#synchronization" class="sub">Synchronization</a>
+                <a href="cuda.html#atomics" class="sub">Atomic Operations</a>
+                <a href="cuda.html#matrix-multiply" class="sub">Matrix Multiplication</a>
+                <a href="cuda.html#streams" class="sub">CUDA Streams</a>
+            </div>
+            <div class="nav-section">
+                <a href="mpi.html">6. MPI</a>
+                <a href="mpi.html#spmd" class="sub">SPMD Model</a>
+                <a href="mpi.html#point-to-point" class="sub">Point-to-Point</a>
+                <a href="mpi.html#deadlock" class="sub">Deadlock</a>
+                <a href="mpi.html#collectives" class="sub">Collectives</a>
+                <a href="mpi.html#derived-types" class="sub">Derived Types</a>
+                <a href="mpi.html#cartesian" class="sub">Cartesian Topologies</a>
+                <a href="mpi.html#algorithms" class="sub">Parallel Algorithms</a>
+            </div>
+            <div class="nav-section">
+                <a href="parallel-algorithms.html">7. Parallel Algorithms</a>
+                <a href="parallel-algorithms.html#pram" class="sub">PRAM Model</a>
+                <a href="parallel-algorithms.html#prefix-sum" class="sub">Prefix Sum</a>
+                <a href="parallel-algorithms.html#radix-sort" class="sub">Radix Sort</a>
+                <a href="parallel-algorithms.html#bfs" class="sub">Parallel BFS</a>
+                <a href="parallel-algorithms.html#dfs" class="sub">Parallel DFS</a>
+                <a href="parallel-algorithms.html#kruskal" class="sub">Kruskal's MST</a>
+            </div>
+        </nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <button class="hamburger" id="hamburger">&#9776;</button>
+    <main class="content">
+        <div class="content__inner">
+            <div class="page-header">
+                <h1>Foundations</h1>
+                <p class="subtitle">Concurrency, performance laws, hardware architecture, and cache behaviour</p>
+            </div>
+
+            <section id="concurrency">
+                <h2 id="concurrency">Concurrency &amp; Parallelism</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Term</th><th>Definition</th><th>Example</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Concurrency</strong></td><td>Multiple tasks making progress (possibly interleaved on a single core)</td><td>OS scheduling threads on 1 CPU</td></tr>
+                            <tr><td><strong>Parallelism</strong></td><td>Multiple tasks executing simultaneously on multiple cores/processors</td><td>4-thread OpenMP on a quad-core</td></tr>
+                            <tr><td><strong>Distribution</strong></td><td>Tasks run on separate machines communicating over a network</td><td>MPI across a cluster</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h3>Key Metrics</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Metric</th><th>Formula</th><th>Notes</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Speedup</strong></td><td><code>S(p) = T(1) / T(p)</code></td><td>T(1) = sequential time, T(p) = parallel time on p processors</td></tr>
+                            <tr><td><strong>Efficiency</strong></td><td><code>E(p) = S(p) / p</code></td><td>Fraction of time each processor does useful work; ideal = 1</td></tr>
+                            <tr><td><strong>Scalability</strong></td><td>Keeps efficiency constant as p grows</td><td>Strong (fixed problem) vs weak (problem scales with p)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="amdahl">
+                <h2 id="amdahl">Amdahl&#39;s &amp; Gustafson&#39;s Laws</h2>
+                <h3>Amdahl&#39;s Law (Strong Scaling)</h3>
+                <p>Given fraction <code>f</code> of the program that is perfectly parallelisable, the max speedup with <em>p</em> processors is:</p>
+                <div class="diagram">S(p) = 1 / [(1 - f) + f/p]
+
+Where:  f = parallelisable fraction
+        p = number of processors
+        (1-f) = serial fraction (irreducible bottleneck)
+
+Worked example: f=0.8, p=16:
+  S(16) = 1 / [0.2 + 0.8/16] = 1 / [0.2 + 0.05] = 1 / 0.25 = 4x
+
+Maximum speedup (p→∞): 1/(1-f)  →  for f=0.8: max = 5x regardless of processors</div>
+
+                <h3>Gustafson&#39;s Law (Weak Scaling)</h3>
+                <p>Amdahl fixes problem size. Gustafson observes that as <em>p</em> grows, we typically solve <em>larger</em> problems:</p>
+                <div class="diagram">S_scaled(p) = p - α(p - 1)
+
+Where: α = serial fraction of the scaled problem
+       As p grows, users scale the problem size → α tends to shrink
+       
+Implication: parallel efficiency is better than Amdahl suggests for real workloads.</div>
+
+                <div class="gotchas">
+                    <h3>Common Mistakes</h3>
+                    <ul>
+                        <li>Amdahl assumes <strong>fixed</strong> problem size &mdash; do not apply it to weak-scaling analyses.</li>
+                        <li>The serial fraction includes I/O, synchronisation overhead, startup costs &mdash; not just "non-parallelisable" code.</li>
+                        <li>Super-linear speedup (S &gt; p) is possible due to cache effects &mdash; more processors = more combined cache = data fits.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="performance-metrics">
+                <h2 id="performance-metrics">Performance Metrics &amp; Scalability (Lec 21&ndash;22)</h2>
+
+                <h3>Formal Definitions</h3>
+                <p>Notation: <strong>T&#x2081;</strong> = sequential time, <strong>T&#x209A;</strong> = parallel time on <em>p</em> processors.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Metric</th><th>Formula</th><th>Meaning</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Speedup</strong></td><td><code>S&#x209A; = T&#x2081; / T&#x209A;</code></td><td>How much faster than sequential; ideal S&#x209A; = p</td></tr>
+                            <tr><td><strong>Cost</strong></td><td><code>C&#x209A; = p &times; T&#x209A;</code></td><td>Total computation; cost-optimal when p&middot;T&#x209A; = O(T&#x2081;)</td></tr>
+                            <tr><td><strong>Overhead</strong></td><td><code>T&#x2092; = C&#x209A; &minus; T&#x2081; = p&middot;T&#x209A; &minus; T&#x2081;</code></td><td>Extra work due to parallelism</td></tr>
+                            <tr><td><strong>Efficiency</strong></td><td><code>E&#x209A; = T&#x2081; / C&#x209A; = S&#x209A; / p</code></td><td>Fraction of useful work; ideal E&#x209A; = 1</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="info-box">
+                    <strong>Lecture Example:</strong> T&#x2081;=100, T&#x2088;=20 &rarr; C&#x2088; = 8&times;20 = 160 &rarr; Overhead = 60.
+                    &nbsp; S&#x2088; = 100/20 = <strong>5</strong>, &nbsp; E&#x2088; = 5/8 = <strong>0.625</strong>.
+                    <br>On 8 processors the total computational budget was 160 against a sequential budget of 100.
+                </div>
+
+                <h3>Strong vs Weak Scaling</h3>
+                <div class="diagram">Strong Scaling: fix problem size n, increase p
+  Ideal:    T(n,p) = T(n,1) / p
+  Reality:  T(n,p) = T_comp + T_comm + T_sync + T_idle
+  → efficiency drops as communication and synchronisation costs grow
+
+Weak Scaling: each processor gets fixed workload m, total size = m·p
+  Ideal:    T(m·p, p) = T(m, 1)   ← constant in p
+  Example:
+    p=1, size=1M, time=10s
+    p=2, size=2M, time=11s
+    p=4, size=4M, time=13s   ← good weak scaling (time barely grows)</div>
+
+                <h3>Amdahl&#39;s Law &mdash; Lecture Notation</h3>
+                <p>Prof. Sharma uses <strong>f = serial fraction</strong> (opposite of the parallelisable fraction above). Derivation:</p>
+                <div class="diagram">T&#x209A; = T&#x2081; &middot; (f + (1&minus;f)/p)
+
+S&#x209A; = 1 / (f + (1&minus;f)/p)
+
+S&#x221E; = 1/f     ← maximum possible speedup (p &rarr; &infin;)
+
+Example (f = 0.1, i.e. 10% serial):
+  S&#x221E; = 1/0.1 = 10&times;  regardless of how many processors you add!</div>
+
+                <div class="gotchas">
+                    <h3>Key Takeaway</h3>
+                    <ul>
+                        <li>Improving the <em>parallel</em> part is not enough if the <em>sequential</em> part remains significant.</li>
+                        <li>With f=0.1 (90% parallel), adding 1000 processors still caps speedup at 10&times;.</li>
+                    </ul>
+                </div>
+
+                <h3>Gustafson&#39;s Law &mdash; Lecture Notation</h3>
+                <p>As p increases, we solve larger problems, so the serial fraction f effectively shrinks:</p>
+                <div class="diagram">S&#x209A; = f + (1&minus;f)&middot;p  =  p &minus; f&middot;(p&minus;1)
+
+Problem size scales with p &rarr; serial fraction f of the SCALED problem shrinks &rarr;
+efficiency is better than Amdahl's fixed-size bound suggests.</div>
+
+                <h3>IsoEfficiency (Lec 22)</h3>
+                <p>Rate at which problem size must grow with p to maintain constant efficiency E&#x1D38;:</p>
+                <div class="diagram">E(n,p) = T(n,1) / (p &middot; T(n,p)) = k    (constant)
+
+Since T&#x2092; = p&middot;T&#x209A; &minus; T&#x2081;:
+  E = T&#x2081; / (T&#x2081; + T&#x2092;)
+
+To keep E = E&#x1D38; fixed as p grows:
+  W = E&#x1D38; / (1&minus;E&#x1D38;) &middot; T&#x2092;    ← problem size W must grow proportionally to overhead T&#x2092;
+
+Strongly scalable: n need NOT grow with p   (isoefficiency = O(1))
+Weakly scalable:   n MUST grow with p       (isoefficiency = some f(p))</div>
+
+                <h3>PRAM Model of Computation (Lec 22)</h3>
+                <p>Theoretical shared-memory model for asymptotic analysis of parallel algorithms.</p>
+                <ul>
+                    <li>Synchronous execution; arbitrary number of processors, each with a unique ID and infinite local memory.</li>
+                    <li>Any processor accesses any shared location in <strong>O(1)</strong> (unrealistic in practice, but clean for theory).</li>
+                    <li>Metrics: <strong>Work W</strong> = total operations across all processors; <strong>Time T</strong> = steps taken by the longest-running processor.</li>
+                </ul>
+
+                <h4>Memory Access Models (weakest &rarr; strongest)</h4>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Model</th><th>Reads</th><th>Writes</th><th>Notes</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>EREW</strong></td><td>Exclusive</td><td>Exclusive</td><td>At most one processor reads <em>or</em> writes any location per step</td></tr>
+                            <tr><td><strong>CREW</strong></td><td>Concurrent</td><td>Exclusive</td><td>Many can read simultaneously; only one writes</td></tr>
+                            <tr><td><strong>Common CRCW</strong></td><td>Concurrent</td><td>Concurrent</td><td>Write succeeds only if all writing processors write the same value</td></tr>
+                            <tr><td><strong>Arbitrary CRCW</strong></td><td>Concurrent</td><td>Concurrent</td><td>One randomly chosen writer's value wins</td></tr>
+                            <tr><td><strong>Priority CRCW</strong></td><td>Concurrent</td><td>Concurrent</td><td>Lowest-index (highest-priority) processor wins</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Power ordering: <code>EREW &le; CREW &le; Common CRCW &le; Arbitrary CRCW &le; Priority CRCW</code></p>
+
+                <h4>Parallel Addition Example (PRAM CREW)</h4>
+                <div class="diagram">Algorithm: tree reduction over n elements
+  Round 1: n/2 pairs added in parallel
+  Round 2: n/4 results added in parallel
+  ...
+  Round log n: 1 result
+
+Time    T = O(log n)
+Work    W = O(n)           ← optimal sequential work
+Cost    C = p &times; T = n &times; log n  ← cost sub-optimal (more than O(n))
+Speedup S&#x2099; = n / log n
+Efficiency E&#x2099; = 1 / log n   ← decreases with n (cost sub-optimal!)</div>
+
+                <div class="gotchas">
+                    <h3>Common Mistakes</h3>
+                    <ul>
+                        <li>Cost-optimal &ne; time-optimal. Tree reduction is time-optimal (O(log n)) but cost sub-optimal (O(n log n)).</li>
+                        <li>PRAM ignores communication latency &mdash; it is an <em>upper-bound</em> tool; real performance will be worse.</li>
+                        <li>Do not confuse <em>Work</em> (total ops) with <em>Time</em> (longest path) when applying Brent&#39;s theorem.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="process-thread">
+                <h2 id="process-thread">Process vs Thread</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Property</th><th>Process</th><th>Thread (POSIX/OpenMP)</th></tr></thead>
+                        <tbody>
+                            <tr><td>Memory space</td><td>Own virtual address space</td><td>Shared heap &amp; globals with other threads</td></tr>
+                            <tr><td>Stack</td><td>Own stack</td><td>Own stack (private local variables)</td></tr>
+                            <tr><td>Creation cost</td><td>High (fork: copy-on-write)</td><td>Low (within same process)</td></tr>
+                            <tr><td>Communication</td><td>IPC: pipes, sockets, shared mem</td><td>Direct: read/write shared variables</td></tr>
+                            <tr><td>Context switch</td><td>Expensive (TLB flush, page table swap)</td><td>Cheaper (same address space)</td></tr>
+                            <tr><td>Failure isolation</td><td>Crash isolated to that process</td><td>One thread crash kills entire process</td></tr>
+                            <tr><td>Race conditions</td><td>Only via explicit shared memory</td><td>Any unprotected shared variable</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h3>Data Race Demo</h3>
+                <p>The program below shows two issues: (1) uninitialized <code>tid</code>/<code>numt</code> before the parallel region, and (2) <code>tid</code> refers to <em>different</em> stack addresses inside vs outside the region (address printed confirms this).</p>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">data_race.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*Exposing data race*/
+#include &lt;stdio.h&gt;
+#include &lt;omp.h&gt;
+#include &lt;unistd.h&gt;
+
+int main (){
+  
+  int numt, tid ;
+  printf(&quot;hi: %d of %d with address: %x \n&quot;, tid, numt, &amp;tid);
+  
+#pragma omp parallel num_threads (4) shared (numt) private (tid)
+  {
+    numt = omp_get_num_threads();
+    tid = omp_get_thread_num(); sleep(1);
+    printf(&quot;hi: %d of %d with address: %x \n&quot;, tid, numt, &amp;tid);
+    
+  } // implicit barrier here!
+  printf(&quot;hi: %d of %d with address: %x \n&quot;, tid, numt, &amp;tid);
+}
+
+</code></pre></div>
+            </section>
+
+            <section id="cache-hierarchy">
+                <h2 id="cache-hierarchy">Cache Hierarchy</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Level</th><th>Typical Size</th><th>Approx Latency</th><th>Shared?</th></tr></thead>
+                        <tbody>
+                            <tr><td>Registers</td><td>~128 B</td><td>&lt;1 cycle</td><td>No (per-core)</td></tr>
+                            <tr><td>L1 cache</td><td>32&ndash;64 KB</td><td>4 cycles</td><td>No (per-core)</td></tr>
+                            <tr><td>L2 cache</td><td>256 KB &ndash; 1 MB</td><td>12 cycles</td><td>No (per-core)</td></tr>
+                            <tr><td>L3 cache</td><td>8&ndash;64 MB</td><td>30&ndash;50 cycles</td><td>Yes (shared across cores)</td></tr>
+                            <tr><td>DRAM</td><td>GBs</td><td>100&ndash;300 cycles</td><td>Yes (all cores)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h3>Spatial &amp; Temporal Locality</h3>
+                <div class="snippet"><pre><code class="language-c">// GOOD: row-major traversal — sequential access, cache-friendly
+for (int i = 0; i &lt; N; i++)
+    for (int j = 0; j &lt; M; j++)
+        sum += A[i][j];   // A[i][j] and A[i][j+1] are adjacent in memory
+
+// BAD: column-major traversal — stride=M doubles between accesses
+for (int j = 0; j &lt; M; j++)
+    for (int i = 0; i &lt; N; i++)
+        sum += A[i][j];   // each access jumps M elements → frequent cache miss</code></pre></div>
+                <p><strong>Cache line size:</strong> 64 bytes on x86. One access loads the entire line &mdash; adjacent elements come for free.</p>
+            </section>
+
+            <section id="cache-coherence">
+                <h2 id="cache-coherence">Cache Coherence &mdash; MESI Protocol</h2>
+                <p>Each core has its own L1/L2 cache. The MESI protocol ensures all caches agree on memory values.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>State</th><th>Meaning</th><th>Can Read?</th><th>Can Write?</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>M</strong>odified</td><td>Dirty copy; no other cache has it</td><td>Yes</td><td>Yes</td></tr>
+                            <tr><td><strong>E</strong>xclusive</td><td>Clean copy; no other cache has it</td><td>Yes</td><td>Yes (silently &#8594; M)</td></tr>
+                            <tr><td><strong>S</strong>hared</td><td>Multiple caches have a clean copy</td><td>Yes</td><td>No (must invalidate others first)</td></tr>
+                            <tr><td><strong>I</strong>nvalid</td><td>Stale or absent</td><td>No (triggers fetch)</td><td>No</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <ul>
+                    <li>Core A writes to a line in S state &#8594; broadcasts <strong>invalidate</strong> &#8594; others go to I &#8594; A goes to M.</li>
+                    <li>Core B reads an M-line from Core A &#8594; A flushes to memory &#8594; both go to S.</li>
+                </ul>
+                <div class="gotchas">
+                    <h3>Common Mistakes</h3>
+                    <ul>
+                        <li>Cache coherence does NOT guarantee atomicity or visibility ordering &mdash; memory model rules still apply.</li>
+                        <li>Two threads writing to <em>different</em> variables on the same cache line still cause coherence traffic &mdash; this is false sharing.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="false-sharing">
+                <h2 id="false-sharing">False Sharing</h2>
+                <p><strong>Problem:</strong> Multiple threads write to logically independent variables that reside on the same 64-byte cache line. Hardware coherence invalidates the entire line on each write, causing "cache ping-pong" even though no data is actually shared.</p>
+                <p><strong>Fix:</strong> Pad each thread-local variable to occupy a full cache line (64 bytes).</p>
+                <div class="code-block"><div class="code-header"><span><span class="code-lang">c</span><span class="code-filename">p11_false_sharing.c</span></span><button class="copy-btn">Copy</button></div><pre class="line-numbers"><code class="language-c">/*
+ * P11: False Sharing Optimisation
+ *
+ * FALSE SHARING: a cache-coherency performance problem.
+ *
+ * Modern CPUs transfer memory between CPU and cache in CACHE LINES
+ * (typically 64 bytes on x86).  If two threads write to DIFFERENT
+ * variables that happen to lie on the SAME cache line, the hardware
+ * invalidates the entire line on every write — even though the threads
+ * are accessing logically separate data.  Each write causes the other
+ * thread&#x27;s cache to miss on the next access, causing a &quot;ping-pong&quot; of
+ * cache lines between CPUs.  This can make parallel code SLOWER than
+ * sequential.
+ *
+ * DEMO:
+ *   Thread t writes to counters[t].  With a simple int array, all counters
+ *   fit in 1-2 cache lines → massive false sharing.
+ *
+ * FIX: Pad each counter to 64 bytes (one full cache line).
+ *   Now each thread&#x27;s counter is on its OWN cache line — no sharing.
+ *
+ * Compile: gcc -fopenmp -O2 -o p11 p11_false_sharing.c
+ * Run:     ./p11
+ */
+
+#include &lt;omp.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+#define THREADS    4
+#define ITERATIONS 100000000
+#define CACHE_LINE 64  /* bytes */
+
+/* No padding: all counters packed together */
+typedef struct { long long val; } NoPad;
+
+/* Padded: each counter occupies a full cache line */
+typedef struct {
+    long long val;
+    char      pad[CACHE_LINE - sizeof(long long)];
+} Padded;
+
+int main(void) {
+    double t0, t1;
+
+    /* ------------------------------------------------------------------ */
+    /* Version 1: no padding — false sharing                               */
+    /* ------------------------------------------------------------------ */
+    NoPad counters_bad[THREADS];
+    memset(counters_bad, 0, sizeof(counters_bad));
+
+    t0 = omp_get_wtime();
+    #pragma omp parallel num_threads(THREADS)
+    {
+        int tid = omp_get_thread_num();
+        for (int i = 0; i &lt; ITERATIONS; i++)
+            counters_bad[tid].val++;  /* false sharing with adjacent threads */
+    }
+    t1 = omp_get_wtime();
+    printf(&quot;No padding (false sharing): time = %.4f s\n&quot;, t1 - t0);
+
+    /* ------------------------------------------------------------------ */
+    /* Version 2: padded — each counter on its own cache line             */
+    /* ------------------------------------------------------------------ */
+    Padded counters_good[THREADS];
+    memset(counters_good, 0, sizeof(counters_good));
+
+    t0 = omp_get_wtime();
+    #pragma omp parallel num_threads(THREADS)
+    {
+        int tid = omp_get_thread_num();
+        for (int i = 0; i &lt; ITERATIONS; i++)
+            counters_good[tid].val++;  /* each val is on its own cache line */
+    }
+    t1 = omp_get_wtime();
+    printf(&quot;Padded (no false sharing):  time = %.4f s\n&quot;, t1 - t0);
+
+    /* Verify correctness */
+    long long total_bad = 0, total_good = 0;
+    for (int t = 0; t &lt; THREADS; t++) {
+        total_bad  += counters_bad[t].val;
+        total_good += counters_good[t].val;
+    }
+    long long expected = (long long)THREADS * ITERATIONS;
+    printf(&quot;bad  total = %lld (expected %lld)\n&quot;, total_bad,  expected);
+    printf(&quot;good total = %lld (expected %lld)\n&quot;, total_good, expected);
+    printf(&quot;sizeof(Padded) = %zu bytes (cache line = %d bytes)\n&quot;,
+           sizeof(Padded), CACHE_LINE);
+
+    return 0;
+}
+</code></pre></div>
+                <div class="gotchas">
+                    <h3>Key Points</h3>
+                    <ul>
+                        <li>Verify: <code>static_assert(sizeof(Padded) == 64, "padding wrong");</code></li>
+                        <li>False sharing can make parallel code <em>slower</em> than sequential due to excessive cache-line bouncing.</li>
+                        <li>C11/C++11 <code>alignas(64)</code> is a portable alternative to manual padding.</li>
+                        <li>Cleanest fix: use thread-local accumulators with a final atomic or <code>reduction</code> clause.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cuda.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/toc.js"></script>
+</body>
+</html>
